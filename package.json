@@ -1,0 +1,13 @@
+{
+  "name": "able-heat-engineering",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check lib/db.js && node --check lib/india.js && node --check lib/roles.js && node --check lib/ledger.js && node --check lib/import_export.js",
+    "lint": "node --check server.js && node --check lib/db.js && node --check lib/india.js && node --check lib/roles.js && node --check lib/ledger.js && node --check lib/import_export.js",
+    "start": "node server.js",
+    "test": "node test/api.test.js && node test/site.test.js"
+  },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

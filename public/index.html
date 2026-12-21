@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABLE Heat Engineering – Accounts and Bookkeeping</title>
+<meta name="claude:search" content="Website for ABLE Heat Engineering’s Accounts and Bookkeeping module for Indian companies. Separate pages for features, India compliance (GST, TDS), import and export, chart-of-accounts templates and user roles, plus a three-step sign-up. Black and electric-blue creative-studio style with giant condensed lettering and script accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02040a;--card:rgba(8,16,42,.72);--line:#15244f;--text:#f4f7ff;--muted:#8fa0c8;--accent:#2563ff;--accent2:#7aa2ff;--err:#f87171;--ok:#4ade80;--display:Anton,Impact,"Arial Narrow",sans-serif;--script:"Great Vibes","Brush Script MT",cursive;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+a{color:inherit;text-decoration:none}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(42% 60% at 6% 48%,rgba(20,80,255,.6),transparent 70%),radial-gradient(42% 60% at 94% 52%,rgba(20,80,255,.55),transparent 70%),radial-gradient(70% 40% at 50% 0,rgba(10,50,200,.4),transparent 70%),var(--bg)}
+.mark{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:400 clamp(200px,40vw,520px)/.85 var(--display);color:#02040a;text-shadow:0 0 40px rgba(37,99,255,.6),0 0 140px rgba(37,99,255,.4);white-space:nowrap;text-transform:uppercase;user-select:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(2,4,10,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{max-width:none;width:100%;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.dot{width:16px;height:16px;border-radius:50%;background:#fff;flex:none}
+nav{display:flex;align-items:center;flex:1;gap:20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+nav a{padding:6px 0;border-bottom:1px solid transparent;white-space:nowrap}
+nav a:first-child{margin-left:auto}
+nav a:hover,nav a[aria-current=page]{color:#fff;border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#000;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.06em;border:0;border-radius:99px;padding:12px 26px;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.88}
+.btn.pill{background:#050a1a;color:#fff;border:1px solid var(--accent)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+nav #signin:not([hidden]){margin-left:auto}
+nav #signin[hidden]+.btn{margin-left:auto}
+nav #signin{display:inline-flex;align-items:center;justify-content:center;background:#050a1a;color:#fff;border:1px solid var(--accent);border-radius:99px;padding:9px 20px;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;white-space:nowrap;flex-shrink:0;transition:opacity .15s}
+nav #signin:hover{opacity:.88;color:#fff;border-color:var(--accent)}
+nav .btn{color:#000;padding:10px 20px;border:0;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;white-space:nowrap;flex-shrink:0}
+.phead{text-align:center;padding:80px 0 56px}
+.pre{font-size:13px;letter-spacing:.35em;text-transform:uppercase;margin:0 0 14px}
+.ttl{position:relative;display:inline-block;margin:0 0 18px;padding-bottom:.28em;max-width:100%}
+.big{display:block;font:400 clamp(46px,11vw,140px)/.95 var(--display);text-transform:uppercase;letter-spacing:-.01em}
+.scr{position:absolute;right:-3%;bottom:-.02em;font:400 clamp(36px,8vw,100px)/1 var(--script);color:var(--accent);transform:rotate(-7deg);white-space:nowrap}
+.tags{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin:18px 0 22px}
+.tags i{font-style:normal;margin:0 .8em;color:var(--accent2)}
+.lead{color:var(--muted);max-width:640px;margin:0 auto 28px;font-size:16px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.blk{padding:44px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(22px,3.5vw,30px);margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:720px;margin:0 0 24px}
+.blk h2+.grid,.blk h2+.chips,.blk h2+.steps,.blk h2+.tablewrap{margin-top:22px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p,.card li{margin:0;color:var(--muted);font-size:15px}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px}
+a.card{transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+a.card span{display:inline-block;margin-top:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
+.chips,.steps{list-style:none;margin:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:14px}
+.steps{counter-reset:s;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px}
+.steps li::before{content:counter(s);display:block;width:26px;height:26px;border-radius:50%;background:var(--accent);font-size:13px;font-weight:600;text-align:center;line-height:26px;margin-bottom:8px}
+.note{margin:22px 0 0;color:var(--muted);font-size:14px;border-left:3px solid var(--accent);padding-left:14px;max-width:820px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+td+td{color:var(--muted)}
+.auth{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#000;min-height:600px;margin-bottom:72px}
+.side{padding:40px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,#c3d6ff 0%,#2563ff 38%,#071340 72%,#02040a 100%)}
+.side .brand{margin-bottom:18px}
+.side h3{font-size:30px;margin:0 0 6px}
+.side p{color:rgba(255,255,255,.7);font-size:13px;margin:0 0 24px}
+.side ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.side li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px;color:rgba(255,255,255,.55)}
+.side li span{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);font-size:12px;display:grid;place-items:center;flex:none}
+.side li.on{background:#fff;color:#000;font-weight:500}
+.side li.on span{background:#000;color:#fff}
+.side li.done span{background:var(--ok);color:#000}
+.form{padding:48px 44px;display:flex;flex-direction:column;justify-content:center}
+.form h3{font-size:26px;text-align:center;margin:0 0 6px}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:0 0 28px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.field{margin-bottom:16px}
+input,select{width:100%;background:#0a1230;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:15px Inter,system-ui,sans-serif}
+input:focus,select:focus{border-color:var(--accent2)}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--err)}
+.err{display:block;color:var(--err);font-size:12px;min-height:16px;margin-top:4px}
+.small{color:var(--muted);font-size:12px;margin-top:4px;display:block}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--muted);cursor:pointer;padding:8px;font-size:12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:400;color:var(--muted)}
+.check input{width:auto;margin-top:3px}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radios label{border:1px solid var(--line);border-radius:10px;padding:12px;font-weight:500;cursor:pointer;display:flex;gap:8px;align-items:center;margin:0}
+.radios input{width:auto}
+.actions{display:flex;gap:12px;margin-top:8px}
+.actions .btn{flex:1}
+.ok-msg{display:block;color:var(--ok);font-size:13px;font-weight:600;min-height:18px;margin-top:6px}
+.dup-link{display:inline-block;margin-left:8px;color:var(--accent2);text-decoration:underline;font-weight:600}
+.otp-card{background:rgba(10,18,48,.65);border:1px solid var(--line);border-radius:16px;padding:24px 20px;margin-bottom:14px}
+.otp-target{text-align:center;color:var(--muted);font-size:14px;margin:0 0 18px}
+.otp-target strong{color:var(--text);word-break:break-all}
+.otp-boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:340px;margin:0 auto 14px}
+.otp-box{height:54px;text-align:center;font:700 22px/1 Inter,system-ui,sans-serif;padding:0;border-radius:12px;background:#050b1f;border:1px solid var(--line);color:var(--text);transition:border-color .15s,box-shadow .15s}
+.otp-box:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(37,99,255,.22)}
+.otp-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:12px}
+.otp-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.otp-actions .btn{flex:1;min-width:140px}
+.otp-actions .btn:disabled{opacity:.5;cursor:not-allowed}
+.otp-change{display:inline-block;background:none;border:0;padding:0;margin-top:14px;color:var(--accent2);font:500 13px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:underline}
+.otp-change:hover{color:#fff}
+.otp-verified{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.45);color:var(--ok);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:16px;text-align:center}
+dl{margin:0 0 20px;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px}
+dt{color:var(--muted)}dd{margin:0;word-break:break-word}
+.done-msg{text-align:center}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-size:13px;letter-spacing:.08em}
+main{min-height:70vh;padding-bottom:40px}
+[hidden]{display:none!important}
+.tpl-bar{display:flex;gap:10px;align-items:stretch}
+.tpl-bar select{flex:1;min-width:0}
+.tpl-btn{padding:10px 16px;font-size:12px;white-space:nowrap;border-radius:10px}
+.card-preview{cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
+.card-preview:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card-preview p{flex:1}
+.tpl-link{margin-top:14px;background:none;border:0;padding:0;color:var(--accent2);font:600 12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-align:left;align-self:flex-start}
+.tpl-link:hover{color:#fff}
+.modal-open{overflow:hidden}
+.modal-back{position:fixed;inset:0;z-index:50;background:rgba(2,4,10,.82);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{width:100%;max-width:920px;max-height:88vh;display:flex;flex-direction:column;background:#050b1f;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.78)}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start;justify-content:space-between;background:rgba(8,16,42,.65)}
+.modal-eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent2);margin:0 0 4px}
+.modal-head h3{margin:0 0 4px;font-size:22px}
+.modal-desc{margin:0;color:var(--muted);font-size:13px;max-width:540px}
+.modal-ctrl{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.modal-ctrl select{width:auto;min-width:210px;padding:9px 12px;font-size:13px}
+.modal-x{background:#0a1230;color:var(--text);border:1px solid var(--line);border-radius:10px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.modal-x:hover{border-color:var(--accent);color:#fff}
+.modal-tools{padding:14px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#040919}
+.coa-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.coa-tab{background:#0a1230;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.coa-tab:hover{color:#fff;border-color:var(--accent2)}
+.coa-tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.coa-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.coa-search{width:210px;padding:7px 12px;font-size:13px;border-radius:8px}
+.coa-only{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:0;font-weight:500;cursor:pointer}
+.coa-only input{width:auto;margin:0}
+.modal-stats{padding:10px 24px;border-bottom:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);background:rgba(2,4,10,.45)}
+.modal-stats strong{color:var(--text)}
+.modal-body{padding:18px 24px;overflow-y:auto;flex:1;display:grid;gap:16px}
+.coa-group{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(8,16,42,.45)}
+.coa-ghead{padding:11px 16px;background:rgba(15,28,70,.55);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.coa-ghead span{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:0;text-transform:none}
+.coa-sch{padding:8px 16px 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);border-top:1px solid rgba(21,36,79,.6)}
+.coa-sch:first-of-type{border-top:0}
+.coa-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-top:1px solid rgba(21,36,79,.35);font-size:14px}
+.coa-left{display:flex;align-items:center;gap:10px;min-width:0}
+.coa-code{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent2);background:#0a1230;border:1px solid var(--line);border-radius:6px;padding:2px 7px;flex-shrink:0}
+.coa-name{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coa-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.coa-badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:#070e26;white-space:nowrap}
+.coa-badge.ind{border-color:var(--accent);color:#fff;background:rgba(37,99,255,.22)}
+.coa-badge.lock{border-color:rgba(122,162,255,.35);color:var(--accent2)}
+.coa-empty{text-align:center;color:var(--muted);padding:32px 16px;font-size:14px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#040919}
+.modal-foot p{margin:0;color:var(--muted);font-size:12px;max-width:520px}
+.modal-acts{display:flex;gap:10px;align-items:center}
+.modal-acts .btn{padding:10px 20px}
+@media(max-width:900px){header .wrap{flex-wrap:wrap;padding-top:10px;padding-bottom:10px}nav{order:3;width:100%;overflow-x:auto;gap:20px;padding-bottom:4px}nav a:first-child{margin-left:0}nav .btn{display:none}.hdrbtn{display:inline-flex!important}.auth{grid-template-columns:1fr}.side{padding:28px;min-height:300px}.form{padding:32px 22px}.phead{padding:56px 0 40px}.modal-head{flex-direction:column}.modal-ctrl{width:100%;justify-content:space-between}.modal-ctrl select{flex:1;min-width:0}}
+@media(max-width:480px){.row,.radios{grid-template-columns:1fr}.tpl-bar{flex-direction:column}.coa-row{flex-direction:column;align-items:flex-start}.coa-badges{justify-content:flex-start}.coa-search{width:100%}.modal-foot{flex-direction:column;align-items:stretch}.modal-acts{justify-content:flex-end}.otp-boxes{gap:6px}.otp-box{height:46px;font-size:18px}}
+.hdrbtn{display:none}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="mark" id="mark"></div></div>
+<header><div class="wrap">
+  <a class="brand" href="#" aria-label="Home"><span class="dot"></span></a>
+  <a class="btn hdrbtn" href="#get-started">Get started</a>
+  <nav id="nav" aria-label="Main">
+    <a href="#features">Features</a><a href="#india">About Us</a><a href="#import-export">Import and export</a><a href="#templates">Templates</a><a href="#roles">Roles</a><a id="signin" href="/app" hidden>Sign in</a><a class="btn" href="#get-started">Get started</a>
+  </nav>
+</div></header>
+
+<main id="app">
+  <section class="view" data-view="get-started" hidden>
+    <div class="wrap">
+      <div class="phead"><p class="pre">Join ABLE Heat Engineering</p><h1 class="ttl"><span class="big">Get started</span><span class="scr">Join</span></h1><p class="lead">Create your workspace in three quick steps.</p></div>
+      <div class="auth">
+        <aside class="side">
+          <h3>Join ABLE</h3>
+          <p>Follow these 3 quick phases to activate your workspace.</p>
+          <ol id="stepList">
+            <li class="on"><span>1</span>Register your identity</li>
+            <li><span>2</span>Configure your workspace</li>
+            <li><span>3</span>Finalize your profile</li>
+          </ol>
+        </aside>
+        <div class="form">
+          <form id="signupForm" novalidate>
+            <div data-step="1">
+              <div id="step1Fields">
+                <h3>Create New Profile</h3>
+                <p class="hint">Input your basic details to begin.</p>
+                <div class="row">
+                  <div class="field"><label for="first">First name</label><input id="first" autocomplete="given-name"><span class="err" id="e-first" aria-live="polite"></span></div>
+                  <div class="field"><label for="last">Last name</label><input id="last" autocomplete="family-name"><span class="err" id="e-last" aria-live="polite"></span></div>
+                </div>
+                <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"><span class="err" id="e-email" aria-live="polite"></span><a class="dup-link" id="dupLogin" href="/app" hidden>Log in instead</a></div>
+                <div class="field"><label for="password">Password</label>
+                  <div class="pw"><input id="password" type="password" autocomplete="new-password"><button type="button" id="togglePw" aria-label="Show password">Show</button></div>
+                  <span class="small">Requires at least 8 characters.</span><span class="err" id="e-password" aria-live="polite"></span></div>
+              </div>
+              <div id="otpPanel" hidden>
+                <h3>Verify Your Email</h3>
+                <p class="hint">Enter the 6-digit verification code sent to your inbox.</p>
+                <div class="otp-card">
+                  <p class="otp-target">Code sent to <strong id="otpTargetEmail"></strong></p>
+                  <div class="otp-boxes" id="otpBoxes" role="group" aria-label="6-digit email verification code">
+                    <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Verification code digit 1">
+                    <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Verification code digit 2">
+                    <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Verification code digit 3">
+                    <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Verification code digit 4">
+                    <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Verification code digit 5">
+                    <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Verification code digit 6">
+                  </div>
+                  <div class="otp-meta">
+                    <span>Expires in <strong id="otpExpiry">05:00</strong></span>
+                    <span>Max 5 attempts</span>
+                  </div>
+                  <span class="err" id="e-otp" aria-live="polite"></span>
+                  <span class="ok-msg" id="ok-otp" aria-live="polite"></span>
+                  <div class="otp-actions">
+                    <button type="submit" class="btn" id="verifyOtpBtn">Verify Email</button>
+                    <button type="button" class="btn pill" id="resendOtpBtn" disabled>Resend Code (60s)</button>
+                  </div>
+                  <div style="text-align:center"><button type="button" class="otp-change" id="changeEmailBtn">Use a different email</button></div>
+                </div>
+              </div>
+            </div>
+            <div data-step="2" hidden>
+              <h3>Configure Your Workspace</h3>
+              <p class="hint">Tell us about your business.</p>
+              <div class="otp-verified" id="verifiedBanner" hidden>Email verified successfully! <span id="verifiedEmailText"></span></div>
+              <div class="field"><label for="biz">Business name</label><input id="biz" autocomplete="organization"><span class="err" id="e-biz" aria-live="polite"></span></div>
+              <div class="field"><label for="gstin">GSTIN (optional)</label><input id="gstin" maxlength="15" autocapitalize="characters"><span class="small">15 characters. First two digits are the state code.</span><span class="err" id="e-gstin" aria-live="polite"></span></div>
+              <div class="field"><label for="template">Chart of accounts template</label><div class="tpl-bar"><select id="template"><option value="">Select an industry</option></select><button type="button" class="btn pill tpl-btn" id="previewTpl">Preview accounts</button></div><span class="err" id="e-template" aria-live="polite"></span></div>
+            </div>
+            <div data-step="3" hidden>
+              <h3>Finalize Your Profile</h3>
+              <p class="hint">Choose how your books are kept.</p>
+              <div class="field"><label>Accounting basis</label>
+                <div class="radios"><label><input type="radio" name="basis" value="Accrual" checked>Accrual</label><label><input type="radio" name="basis" value="Cash">Cash</label></div>
+                <span class="small">Financial year runs April to March.</span></div>
+              <div class="field"><label class="check"><input type="checkbox" id="consent">I consent to my data being processed to provide this service, in line with the Digital Personal Data Protection Act, 2023.</label><span class="err" id="e-consent" aria-live="polite"></span></div>
+            </div>
+            <span class="err" id="e-form" aria-live="polite"></span>
+            <div class="actions" id="stepActions"><button type="button" class="btn pill" id="back" hidden>Back</button><button type="submit" class="btn" id="next">Continue</button></div>
+          </form>
+          <div class="done-msg" id="done" hidden tabindex="-1">
+            <h3>Setup complete</h3>
+            <p class="hint">Here is what you set up.</p>
+            <dl id="summary"></dl>
+            <a class="btn" href="/app">Open your workspace</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">© 2026 ABLE HEAT ENGINEERING</div></footer>
+
+<div class="modal-back" id="coaModal" hidden role="dialog" aria-modal="true" aria-labelledby="coaTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <p class="modal-eyebrow">Chart of accounts structure</p>
+        <h3 id="coaTitle">Template preview</h3>
+        <p class="modal-desc" id="coaDesc"></p>
+      </div>
+      <div class="modal-ctrl">
+        <select id="coaTplSelect" aria-label="Switch industry template"></select>
+        <button type="button" class="modal-x" id="coaCloseX" aria-label="Close preview">×</button>
+      </div>
+    </div>
+    <div class="modal-tools">
+      <div class="coa-tabs" id="coaTabs" role="group" aria-label="Filter by account type"></div>
+      <div class="coa-filters">
+        <label class="coa-only"><input type="checkbox" id="coaIndOnly">Industry additions only</label>
+        <input class="coa-search" id="coaSearch" type="search" placeholder="Search code, name, Schedule III">
+      </div>
+    </div>
+    <div class="modal-stats" id="coaStats"></div>
+    <div class="modal-body" id="coaTree"></div>
+    <div class="modal-foot">
+      <p>System accounts are locked against deletion. Custom accounts can be renamed or added after setup.</p>
+      <div class="modal-acts">
+        <button type="button" class="btn pill" id="coaCloseBtn">Close</button>
+        <button type="button" class="btn" id="coaUseBtn">Use this template</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var T=[
+    ['General company','Minimal Schedule III base for businesses that fit no other template.'],
+    ['Trading and wholesale','Purchases, sales, returns, opening and closing stock, freight inward, discounts allowed and received.'],
+    ['Retail','Stock by category, POS cash, card and UPI clearing, payment gateway fees, shrinkage, store rent and staff.'],
+    ['Manufacturing','Raw materials, work in progress, finished goods, consumables, direct labour, factory overheads, power and fuel, job work charges, scrap sales.'],
+    ['Textiles and garments','Yarn, fabric, dyeing and processing job work, piece-rate wages, duty drawback and export incentives, machinery.'],
+    ['Construction and contracting','Contract revenue, work in progress, retention money, mobilisation advances, subcontractor costs with TDS, site expenses, plant and equipment, bank guarantees.'],
+    ['Real estate and developers','Land and development cost, project work in progress, customer advances, project bank accounts, approvals and statutory charges.'],
+    ['Services and consulting','Professional fees, subcontractors, travel, software subscriptions, unbilled revenue, client reimbursements.'],
+    ['IT and software','Subscription and project revenue, deferred revenue, cloud hosting, capitalised software development, research and development.'],
+    ['Restaurants and hospitality','Food and beverage sales, raw materials consumed, aggregator commissions, service charge, gas, kitchen staff.'],
+    ['Healthcare','Patient fees, pharmacy sales, consumables, doctors’ fees payable, medical equipment, insurance and TPA receivables.'],
+    ['Education and training','Tuition fees, fees received in advance, scholarships, teachers’ salaries, hostel and transport income.'],
+    ['Transport and logistics','Freight income, fuel, vehicle repairs, driver wages, tolls, vehicle insurance, depreciation, goods transport reverse charge.'],
+    ['Agriculture and agri-processing','Produce purchases, advances to farmers, inventory, subsidies receivable, market fees, processing costs.'],
+    ['Automobile dealership and workshop','Vehicle stock, spares, service income, manufacturer incentives, floor-plan finance, registration and insurance pass-throughs.'],
+    ['Jewellery','Gold and silver stock by weight and value, making charges, old gold exchange, hallmarking, gold loans.'],
+    ['E-commerce sellers','Marketplace sales, marketplace commissions and fees, tax collected at source credit, returns, payment gateway fees.'],
+    ['Non-profit and trusts','Corpus fund, grants, donations, restricted funds, income and expenditure presentation.']
+  ];
+  var P={
+    home:{title:'Accounts and Bookkeeping',mark:'Smart',pre:'',big:'Accounts',scr:'Management',tags:['Ledger','GST','Reports'],
+      lead:'Keep double-entry books, bring in your existing data from Excel, Google Sheets or Tally, and produce financial statements in Schedule III format.',
+      cta:[['Create account','#get-started'],['See features','#features','pill']],
+      links:[['Features','Ledger, vouchers, bank reconciliation, reports and the owner dashboard.','#features'],['India compliance','GST, TDS, Schedule III and state levies, built into the books.','#india'],['Import and export','Bring in Excel, Google Sheets and Tally data. Export to Excel, CSV and PDF.','#import-export'],['Templates','18 industry charts of accounts to start from.','#templates'],['Roles','Owner, Admin, Bookkeeper, Accountant or CA, and Viewer.','#roles']]},
+    features:{title:'Features',mark:'Features',pre:'Accounts and Bookkeeping',big:'Features',scr:'',tags:['Ledger','Control','Reports'],
+      lead:'Start keeping balanced books in minutes. Every posting is auditable and every business’s data stays separate.',
+      blocks:[
+        {h:'Ledger and journals',c:[['Double-entry ledger','Every transaction is a balanced journal entry in integer minor units. Unbalanced entries are rejected.'],['Journals','Manual and recurring journal entries with attachments and a reversing option.'],['Chart of accounts','A default template by country and business type, fully editable. System accounts (Receivables, Payables, Tax Payable, Bank and Retained Earnings) are locked.']]},
+        {h:'Transactions',c:[['Vouchers','Sales, purchase, receipt, payment, contra and journal vouchers, plus debit and credit notes, with party GSTIN, place of supply and GST split.'],['Expenses','Category, tax, vendor and receipt upload, paid from a bank or cash account.'],['Vendors and bills','Vendor records, bills with due dates, bill payments and payables ageing.'],['Customers and receivables','Customer records and a receivables ledger with statements.']]},
+        {h:'Control and audit',c:[['Bank reconciliation','CSV and OFX statement import, matching to transactions and saved matching rules.'],['Periods and controls','Fiscal years, opening balances, period locking, and cash or accrual basis.'],['Audit trail','Posted entries are reversed, never edited or deleted. Every posting links to its source and the audit log.']]},
+        {h:'Reports',chips:['Profit and Loss','Balance Sheet','Trial Balance','Cash Flow','General Ledger','Day Book','Receivables ageing','Payables ageing','Tax report']},
+        {h:'Owner dashboard',s:'Read-only, scoped to one business, mobile-friendly and available to the Owner, Admin and Viewer roles. Every figure comes from posted entries and opens the entries behind it.',chips:['Cash and bank','Profit snapshot','Receivables','Payables','Sales and purchases','Expense breakdown','GST position','TDS and other levies','Key ratios','Balance sheet snapshot','Alerts','Recent activity'],c:[['How it behaves',['Period selector: this month, quarter, financial year or a custom range','Show, hide and reorder widgets, saved per user','Export dashboard views to Excel and PDF','Set alert thresholds and receive a weekly summary email','Loads in under 3 seconds for typical businesses']]]}
+      ]},
+    india:{title:'About Us',mark:'About',pre:'GST · TDS · Schedule III',big:'About',scr:'Us',tags:['GST','TDS','Schedule III'],
+      lead:'GST-ready books out of the box. Tax rules live in configuration tables, not in code, so rates and due dates can change when the rules do.',
+      blocks:[
+        {h:'GST in the books',c:[['Registrations',['Several GSTINs per business, one per state','PAN and registration type: regular, composition or QRMP','State code read from the GSTIN; GSTIN and PAN formats validated']],['Tax accounts','Locked accounts for input and output CGST, SGST/UTGST, IGST and cess, reverse-charge liability and credit, GST payable, and TDS and TCS receivable and payable.'],['Place of supply','CGST plus SGST for intra-state supplies and IGST for inter-state supplies. Exports, SEZ supplies and deemed exports are handled.'],['Rates','A rate master with effective dates, so older transactions keep older rates. Main slabs since 22 September 2025 are 0%, 5% and 18%, with a special 40% rate for specified goods and services.'],['HSN and SAC','A code master with rates, with HSN digits recorded per turnover rules.'],['Purchases and input tax credit',['Supplier GSTIN','Eligible, ineligible and blocked credit','Reverse charge, import of goods and credit reversals']],['Composition scheme','Supported for businesses that opt in, with quarterly payment and annual return working papers.']]},
+        {h:'GST returns and reconciliation',table:{cols:['Return','Standard due date','What you get'],rows:[
+          ['GSTR-1','Monthly by the 11th above ₹5 crore; quarterly by the 13th for QRMP filers up to ₹5 crore','Invoice-wise working paper and a file in the portal’s upload format, built from sales vouchers'],
+          ['GSTR-3B','Monthly by the 20th; quarterly by the 22nd or 24th for QRMP filers, by state group','Outward tax, input credit, reverse charge and net payable from the ledger'],
+          ['GSTR-2B','Monthly, after the portal generates it','Import the portal file, match to purchase vouchers, and flag missing, mismatched and extra invoices'],
+          ['GSTR-9 and 9C','Annually by 31 December','Annual summary working paper from the ledger'],
+          ['Tax payments','With each return','Record cash and credit ledger utilisation, challans, interest and late fees'],
+          ['E-invoice','Mandatory where turnover exceeded ₹5 crore in any year from FY 2017-18','Fields for IRN, acknowledgement number, date and QR data'],
+          ['E-way bill','Movement of goods above ₹50,000','Fields for e-way bill number and validity']]},
+          note:'Due dates can be extended by the government, so they sit in a compliance calendar with email reminders. These rules reflect December 2026 and should be confirmed with a chartered accountant. The module prepares return data and portal-ready files but does not file on the government portals. E-invoice and e-way bill generation arrive with the later invoicing module.'},
+        {h:'TDS and TCS',c:[['TDS',['TAN per business','Sections such as contractors, professional fees and rent, with rates and thresholds held as data','Automatic deduction on bills and expenses above the threshold']],['Tracking',['Posted to TDS payable and tracked through challan payment','Quarterly working papers for TDS returns','TDS receivable tracking for amounts deducted by customers']]]},
+        {h:'Statutory books and reports',c:[['Audit trail','Every change records who, when, and the old and new values, and the log cannot be switched off.'],['Financial statements','Balance Sheet and Statement of Profit and Loss in the Schedule III format of the Companies Act.'],['Financial year','April to March, labelled like 2026-27, with quarterly and half-yearly reports.'],['Record retention','Books are never deleted while a business is active and can be exported on exit. Confirm retention periods with your CA.']]},
+        {h:'State compliance',c:[['GST','Each state has a 2-digit GST state code. Sales inside the state use CGST plus SGST and sales to other states use IGST. Add GSTINs for branches in other states.'],['State levies','Accounts and reports for professional tax and state labour welfare funds, with reminders.'],['Compliance calendar','Pre-loaded with GST, TDS, professional tax and company filing dates.'],['Language','English interface with multi-language support planned.']]},
+        {h:'Indian formats and your data',c:[['Formats',['INR as the only currency','Lakh and crore grouping, as in 12,34,567.89','Amounts in words and DD-MM-YYYY dates','State list with GST state codes and PIN code validation']],['Data protection','Data is stored in the AWS Mumbai region, with consent, access and deletion handled in line with the Digital Personal Data Protection Act, 2023.']]}
+      ]},
+    'import-export':{title:'Import and export',mark:'Import',pre:'Excel · Google Sheets · Tally',big:'Import and export',scr:'Data',tags:['Upload','Verify','Export'],
+      lead:'Move your existing books in with no retyping, and download any list or report whenever you need it.',
+      blocks:[
+        {h:'Guided import',s:'Upload .xlsx, .xls or .csv files, or connect a Google Sheet through the Google Picker (read-only, only the sheet you choose).',steps:['Choose the data type','Pick the file and tab','Map columns','Preview row-level errors','Confirm and review the summary']},
+        {h:'What you can import',chips:['Chart of accounts','Opening balances','Journal entries','Customers and vendors','Expenses','Bank statements','Tally exports','GSTR-2B files'],c:[['Import rules',['Journal rows sharing a reference form one entry and must balance','Accounts match by code, then by name','Re-uploading the same file posts nothing twice','Rows in a locked period are rejected','Only cell values are read, never formulas','A whole import can be undone while its period is open']],['Tally migration','Import ledgers, opening balances and vouchers from Tally exports in Excel or XML, so most existing businesses can switch without re-entering data.']]},
+        {h:'Export',c:[['Excel, CSV and PDF','Every list and report has an Export to Excel button, plus CSV and PDF.'],['Exactly what you see','Exports keep the filters on screen and use real numeric and date cells.'],['Full books export','Download all your books as one workbook.'],['Large exports','Run as background jobs with a signed, expiring download link.']]}
+      ]},
+    templates:{title:'Templates',mark:'Templates',pre:'Chart of accounts',big:'Templates',scr:'Industry',tags:['Choose','Preview','Customise'],
+      lead:'At sign-up, choose a chart of accounts that matches your industry, preview the account tree and start with a ready-made set of accounts.',
+      blocks:[
+        {h:'How templates work',c:[['Common base','Cash, bank, trade receivables and payables, GST input and output, TDS, share capital, reserves, loans, fixed assets and depreciation, salaries, rent, professional tax payable and standard expenses.'],['Industry accounts','Added on top and grouped under the Schedule III lines used for the Balance Sheet and Statement of Profit and Loss.'],['Default tax treatment','Each account carries its default GST and TDS treatment.'],['Customise','Edit before and after selection. Accounts with postings can be renamed or deactivated, never deleted.'],['Your own templates','Save a customised chart as a private template, or import a chart from Excel.'],['Versioned library','Existing businesses are never changed when a template is updated.']]},
+        {h:'18 industry templates',s:'Typical accounts added to the common base. Click any template to preview its full chart of accounts.',c:T,preview:true}
+      ]},
+    roles:{title:'Roles',mark:'Roles',pre:'Users and access',big:'Roles',scr:'Access',tags:['Invite','Assign','Control'],
+      lead:'Invite your team and your accountant, and give each person the access their role needs.',
+      blocks:[
+        {h:'User roles',table:{cols:['Role','What they do'],rows:[['Owner','Full access, including billing and subscription'],['Admin','Manages users and settings, full access to the books'],['Bookkeeper','Records transactions, imports data, reconciles bank accounts'],['Accountant or CA','Full access to the books, no billing or user management, not counted as a paid seat'],['Viewer','Read-only access to reports']]}},
+        {h:'Access and security',c:[['Sign-in','Email and password, Google sign-in, authenticator-app MFA and invites.'],['Role-based permissions','Every user gets only the access their role allows.'],['Separate data','Each business’s data is strictly isolated, enforced in the database with row-level security.'],['Audit','Every posting is auditable and every change is logged.']]}
+      ]}
+  };
+
+  /* ---------- render pages ---------- */
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function list(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+  function cards(a,preview){return '<div class="grid">'+a.map(function(i){return '<div class="card'+(preview?' card-preview" data-tpl="'+esc(i[0]):'')+'"><h3>'+i[0]+'</h3>'+(Array.isArray(i[1])?list(i[1]):'<p>'+i[1]+'</p>')+(preview?'<button type="button" class="tpl-link" data-tpl="'+esc(i[0])+'">Preview accounts →</button>':'')+'</div>'}).join('')+'</div>'}
+  function block(b){
+    var s='<div class="blk"><h2>'+b.h+'</h2>'+(b.s?'<p class="sub">'+b.s+'</p>':'');
+    if(b.steps)s+='<ol class="steps">'+b.steps.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>';
+    if(b.chips)s+='<ul class="chips">'+b.chips.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
+    if(b.c)s+=(b.chips?'<div style="height:16px"></div>':'')+cards(b.c,b.preview);
+    if(b.table)s+='<div class="tablewrap"><table><thead><tr>'+b.table.cols.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+b.table.rows.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+    if(b.note)s+='<p class="note">'+b.note+'</p>';
+    return s+'</div>';
+  }
+  function head(p){
+    return '<div class="phead">'+(p.pre?'<p class="pre">'+p.pre+'</p>':'')+'<h1 class="ttl"><span class="big">'+p.big+'</span>'+(p.scr?'<span class="scr">'+p.scr+'</span>':'')+'</h1>'+
+      '<div class="tags">'+p.tags.join(' <i>•</i> ')+'</div><p class="lead">'+p.lead+'</p>'+
+      (p.cta?'<div class="cta">'+p.cta.map(function(c){return '<a class="btn'+(c[2]?' pill':'')+'" href="'+c[1]+'">'+c[0]+'</a>'}).join('')+'</div>':'')+'</div>';
+  }
+  var app=$('app');
+  Object.keys(P).forEach(function(k){
+    var p=P[k],s=document.createElement('section');
+    s.className='view';s.dataset.view=k;s.hidden=true;
+    s.innerHTML='<div class="wrap">'+head(p)+(p.links?'<div class="blk"><div class="grid">'+p.links.map(function(l){return '<a class="card" href="'+l[2]+'"><h3>'+l[0]+'</h3><p>'+l[1]+'</p><span>View details →</span></a>'}).join('')+'</div></div>':'')+(p.blocks||[]).map(block).join('')+'</div>';
+    app.insertBefore(s,app.firstChild);
+  });
+  var tpl=$('template');
+  T.forEach(function(t){var o=document.createElement('option');o.value=o.textContent=t[0];tpl.appendChild(o)});
+
+  /* ---------- routing (one page per header button) ---------- */
+  var names={'get-started':'Get started'};
+  function route(){
+    var h=(location.hash||'').replace(/^#\/?/,'');
+    if(h!=='get-started'&&!P[h])h='home';
+    document.querySelectorAll('.view').forEach(function(v){v.hidden=v.dataset.view!==h});
+    document.querySelectorAll('#nav a').forEach(function(a){a.removeAttribute('aria-current');if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page')});
+    var t=(P[h]&&P[h].title)||names[h];
+    document.title=(h==='home'?'':t+' – ')+'ABLE Heat Engineering'+(h==='home'?' – Accounts and Bookkeeping':'');
+    $('mark').textContent=h==='get-started'?'Start':P[h].mark;
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);
+  route();
+
+  fetch('/api/health').then(function(r){if(r.ok)$('signin').hidden=false}).catch(function(){});
+
+  /* ---------- sign-up & email OTP verification ---------- */
+  var step=1,total=3,form=$('signupForm'),items=document.querySelectorAll('#stepList li');
+  var step1Fields=$('step1Fields'),otpPanel=$('otpPanel'),stepActions=$('stepActions'),dupLogin=$('dupLogin');
+  var otpBoxes=[].slice.call(document.querySelectorAll('#otpBoxes .otp-box'));
+  var verificationToken='',verifiedEmail='',otpEmail='',resendLeft=0,expiryLeft=0,otpTimer=null;
+
+  function fail(id,msg){var f=$(id),e=$('e-'+id);if(e)e.textContent=msg||'';if(f)f.setAttribute('aria-invalid',msg?'true':'false');return !msg}
+  function stopOtpTimers(){if(otpTimer){clearInterval(otpTimer);otpTimer=null}}
+  function formatClock(sec){var s=Math.max(0,sec),m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+  function renderOtpTimers(){
+    $('otpExpiry').textContent=formatClock(expiryLeft);
+    var rb=$('resendOtpBtn');
+    if(resendLeft>0){rb.disabled=true;rb.textContent='Resend Code ('+resendLeft+'s)'}
+    else{rb.disabled=false;rb.textContent='Resend Code'}
+  }
+  function startOtpTimers(expSec,resSec){
+    stopOtpTimers();
+    expiryLeft=Math.max(0,Number(expSec)||300);
+    resendLeft=Math.max(0,Number(resSec)||60);
+    renderOtpTimers();
+    otpTimer=setInterval(function(){
+      if(resendLeft>0)resendLeft--;
+      if(expiryLeft>0){
+        expiryLeft--;
+        if(expiryLeft===0&&!verificationToken)$('e-otp').textContent='Verification code has expired. Please request a new code.';
+      }
+      renderOtpTimers();
+      if(resendLeft===0&&expiryLeft===0)stopOtpTimers();
+    },1000);
+  }
+  function clearOtpBoxes(){otpBoxes.forEach(function(b){b.value=''})}
+  function getOtpCode(){return otpBoxes.map(function(b){return b.value}).join('')}
+  function showOtpScreen(showOtp,email,expSec,resSec){
+    step1Fields.hidden=showOtp;
+    otpPanel.hidden=!showOtp;
+    stepActions.hidden=showOtp;
+    if(showOtp){
+      otpEmail=email;
+      $('otpTargetEmail').textContent=email;
+      $('e-otp').textContent='';
+      $('ok-otp').textContent='';
+      clearOtpBoxes();
+      startOtpTimers(expSec,resSec);
+      if(otpBoxes[0])otpBoxes[0].focus();
+    }else{
+      stopOtpTimers();
+    }
+  }
+  function resetVerification(){
+    verificationToken='';
+    verifiedEmail='';
+    $('verifiedBanner').hidden=true;
+    $('verifiedEmailText').textContent='';
+  }
+
+  otpBoxes.forEach(function(box,idx){
+    box.addEventListener('input',function(){
+      var digits=this.value.replace(/\D/g,'');
+      if(digits.length>1){
+        for(var i=0;i<otpBoxes.length&&i<digits.length;i++)otpBoxes[i].value=digits[i];
+        var nextIdx=Math.min(otpBoxes.length-1,digits.length);
+        otpBoxes[nextIdx].focus();
+      }else{
+        this.value=digits;
+        if(digits&&idx<otpBoxes.length-1)otpBoxes[idx+1].focus();
+      }
+      $('e-otp').textContent='';
+    });
+    box.addEventListener('keydown',function(e){
+      if(e.key==='Backspace'&&!this.value&&idx>0){
+        otpBoxes[idx-1].value='';
+        otpBoxes[idx-1].focus();
+        e.preventDefault();
+      }else if(e.key==='ArrowLeft'&&idx>0){
+        otpBoxes[idx-1].focus();
+        e.preventDefault();
+      }else if(e.key==='ArrowRight'&&idx<otpBoxes.length-1){
+        otpBoxes[idx+1].focus();
+        e.preventDefault();
+      }
+    });
+    box.addEventListener('paste',function(e){
+      var text=((e.clipboardData||window.clipboardData)?(e.clipboardData||window.clipboardData).getData('text'):'').replace(/\D/g,'');
+      if(!text)return;
+      e.preventDefault();
+      var start=text.length>=otpBoxes.length?0:idx;
+      for(var i=0;i<text.length&&start+i<otpBoxes.length;i++)otpBoxes[start+i].value=text[i];
+      otpBoxes[Math.min(otpBoxes.length-1,start+text.length-1)].focus();
+      $('e-otp').textContent='';
+    });
+  });
+
+  $('email').addEventListener('input',function(){
+    dupLogin.hidden=true;
+    if(verifiedEmail&&this.value.trim().toLowerCase()!==verifiedEmail)resetVerification();
+  });
+
+  var validators={
+    1:function(){var ok=true;
+      ok=fail('first',$('first').value.trim()?'':'Enter your first name.')&&ok;
+      ok=fail('last',$('last').value.trim()?'':'Enter your last name.')&&ok;
+      ok=fail('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())?'':'Enter a valid email address.')&&ok;
+      ok=fail('password',$('password').value.length>=8?'':'Password must be at least 8 characters.')&&ok;return ok},
+    2:function(){var ok=true,g=$('gstin').value.trim().toUpperCase();
+      ok=fail('biz',$('biz').value.trim()?'':'Enter your business name.')&&ok;
+      ok=fail('gstin',(!g||/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(g))?'':'Enter a valid 15-character GSTIN.')&&ok;
+      ok=fail('template',tpl.value?'':'Select an industry template.')&&ok;return ok},
+    3:function(){return fail('consent',$('consent').checked?'':'Consent is required to create your workspace.')}
+  };
+  function show(n){
+    step=n;
+    document.querySelectorAll('[data-step]').forEach(function(p){p.hidden=Number(p.dataset.step)!==n});
+    items.forEach(function(li,i){li.className=i+1===n?'on':(i+1<n?'done':'');li.firstElementChild.textContent=i+1<n?'✓':String(i+1)});
+    $('back').hidden=n===1;$('next').textContent=n===total?'Create Account':'Continue';
+    if(n===1){
+      stepActions.hidden=!otpPanel.hidden;
+    }else{
+      stepActions.hidden=false;
+    }
+  }
+  async function requestOtp(isResend){
+    var email=$('email').value.trim().toLowerCase();
+    var btn=isResend?$('resendOtpBtn'):$('next');
+    var origLabel=isResend?'Resend Code':'Continue';
+    if(!isResend)dupLogin.hidden=true;
+    $('e-otp').textContent='';
+    $('ok-otp').textContent='';
+    btn.disabled=true;
+    btn.textContent='Sending code...';
+    try{
+      var r=await fetch('/api/signup/send-otp',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({email:email})});
+      var j=await r.json().catch(function(){return {}});
+      if(!r.ok){
+        if(r.status===409){
+          showOtpScreen(false);
+          fail('email',j.error||'This email address is already registered. Please log in or use another email address.');
+          dupLogin.hidden=false;
+        }else if(isResend){
+          $('e-otp').textContent=j.error||'Unable to resend verification code.';
+          if(j.retry_after)startOtpTimers(expiryLeft,j.retry_after);
+        }else{
+          fail('email',j.error||'Unable to send verification code.');
+        }
+        return false;
+      }
+      showOtpScreen(true,j.email||email,j.expires_in||300,j.resend_in||60);
+      return true;
+    }catch(e){
+      if(isResend)$('e-otp').textContent='Unable to reach the verification service.';
+      else fail('email','Unable to reach the verification service.');
+      return false;
+    }finally{
+      if(!isResend||resendLeft<=0){
+        btn.disabled=false;
+        btn.textContent=origLabel;
+      }
+    }
+  }
+  async function verifyOtp(){
+    var code=getOtpCode();
+    var btn=$('verifyOtpBtn');
+    $('e-otp').textContent='';
+    $('ok-otp').textContent='';
+    if(!/^\d{6}$/.test(code)){
+      $('e-otp').textContent='Enter all 6 digits of your verification code.';
+      return;
+    }
+    btn.disabled=true;
+    btn.textContent='Verifying...';
+    try{
+      var r=await fetch('/api/signup/verify-otp',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify({email:otpEmail,otp:code})});
+      var j=await r.json().catch(function(){return {}});
+      if(!r.ok){
+        $('e-otp').textContent=j.error||'Verification failed. Please check the code and try again.';
+        return;
+      }
+      verificationToken=j.verification_token||'';
+      verifiedEmail=otpEmail;
+      stopOtpTimers();
+      $('ok-otp').textContent=j.message||'Email verified successfully!';
+      $('verifiedEmailText').textContent='('+verifiedEmail+')';
+      $('verifiedBanner').hidden=false;
+      showOtpScreen(false);
+      show(2);
+    }catch(e){
+      $('e-otp').textContent='Unable to verify email right now. Please try again.';
+    }finally{
+      btn.disabled=false;
+      btn.textContent='Verify Email';
+    }
+  }
+  async function finish(){
+    var err=$('e-form'),btn=$('next');err.textContent='';btn.disabled=true;
+    var body={first:$('first').value.trim(),last:$('last').value.trim(),email:$('email').value.trim(),password:$('password').value,business:$('biz').value.trim(),gstin:$('gstin').value.trim().toUpperCase(),template:tpl.value,basis:form.elements.basis.value,consent:$('consent').checked,verification_token:verificationToken};
+    try{
+      var r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify(body)});
+      var j=await r.json().catch(function(){return {}});
+      if(!r.ok){err.textContent=j.error||'Sign-up failed.';btn.disabled=false;return}
+    }catch(e){err.textContent='The sign-up service is not connected. Run the included server to create accounts.';btn.disabled=false;return}
+    var s=$('summary');s.textContent='';
+    [['Name',body.first+' '+body.last],['Email',body.email],['Business',body.business],['GSTIN',body.gstin||'Not provided'],['Template',body.template],['Basis',body.basis]].forEach(function(r){
+      var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];s.appendChild(dt);s.appendChild(dd)});
+    items.forEach(function(li){li.className='done';li.firstElementChild.textContent='✓'});
+    form.hidden=true;$('done').hidden=false;$('done').focus();
+  }
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    if(step===1&&!otpPanel.hidden){await verifyOtp();return}
+    if(!validators[step]())return;
+    if(step===1){
+      var em=$('email').value.trim().toLowerCase();
+      if(verifiedEmail===em&&verificationToken){show(2);return}
+      await requestOtp(false);
+      return;
+    }
+    if(step<total)show(step+1);
+    else finish();
+  });
+  $('resendOtpBtn').addEventListener('click',function(){if(resendLeft<=0)requestOtp(true)});
+  $('changeEmailBtn').addEventListener('click',function(){showOtpScreen(false);$('email').focus()});
+  $('back').addEventListener('click',function(){if(step>1)show(step-1)});
+  $('togglePw').addEventListener('click',function(){var p=$('password'),h=p.type==='password';p.type=h?'text':'password';this.textContent=h?'Hide':'Show';this.setAttribute('aria-label',h?'Hide password':'Show password')});
+
+  /* ---------- chart of accounts modal preview ---------- */
+  var coaModal=$('coaModal'),coaTplSelect=$('coaTplSelect'),coaTabs=$('coaTabs'),coaTree=$('coaTree');
+  var coaStats=$('coaStats'),coaSearch=$('coaSearch'),coaIndOnly=$('coaIndOnly');
+  var coaData=null,coaActive='',coaType='all',coaFromTemplates=false,coaReturnEl=null;
+  var TYPE_ORDER=['asset','liability','equity','income','expense'];
+  var TYPE_LABELS={asset:'Assets',liability:'Liabilities',equity:'Equity & Funds',income:'Income',expense:'Expenses'};
+  var GST_LABELS={taxable:'GST taxable',exempt:'GST exempt',input_gst:'Input GST credit',output_gst:'Output GST',capital_goods:'Capital goods GST'};
+
+  T.forEach(function(t){var o=document.createElement('option');o.value=o.textContent=t[0];coaTplSelect.appendChild(o)});
+
+  function mergedAccounts(tplObj){
+    var map={},out=[];
+    (coaData.base_accounts||[]).forEach(function(a){
+      var item={code:a.code,name:a.name,type:a.type,sys:a.sys,gst_treatment:a.gst_treatment,tds_section:a.tds_section,schedule_iii:a.schedule_iii,industry:false};
+      map[a.code]=item;out.push(item);
+    });
+    (tplObj.accounts||[]).forEach(function(a){
+      var item={code:a.code,name:a.name,type:a.type,sys:a.sys,gst_treatment:a.gst_treatment,tds_section:a.tds_section,schedule_iii:a.schedule_iii,industry:true};
+      if(map[a.code]){
+        var idx=out.indexOf(map[a.code]);
+        if(idx>=0)out[idx]=item;
+      }else{
+        out.push(item);
+      }
+      map[a.code]=item;
+    });
+    out.sort(function(a,b){return a.code.localeCompare(b.code)});
+    return out;
+  }
+
+  function renderCoaTree(){
+    if(!coaData||!coaData.templates||!coaData.templates.length){
+      coaStats.innerHTML='';
+      coaTabs.innerHTML='';
+      coaTree.innerHTML='<div class="coa-empty">Unable to load chart of accounts data. Start the server to preview templates.</div>';
+      return;
+    }
+    var tplObj=coaData.templates.find(function(x){return x.name===coaActive})||coaData.templates[0];
+    coaActive=tplObj.name;
+    coaTplSelect.value=tplObj.name;
+    $('coaTitle').textContent=tplObj.name;
+    $('coaDesc').textContent=tplObj.description||'';
+
+    var all=mergedAccounts(tplObj);
+    var indCount=all.filter(function(a){return a.industry}).length;
+    var lockCount=all.filter(function(a){return a.sys}).length;
+    coaStats.innerHTML='<span><strong>'+all.length+'</strong> total accounts</span>'+
+      '<span><strong>'+indCount+'</strong> industry-specific additions</span>'+
+      '<span><strong>'+(all.length-indCount)+'</strong> common base accounts</span>'+
+      '<span><strong>'+lockCount+'</strong> locked system accounts</span>';
+
+    var counts={all:all.length};
+    TYPE_ORDER.forEach(function(tp){counts[tp]=all.filter(function(a){return a.type===tp}).length});
+    coaTabs.innerHTML='<button type="button" class="coa-tab" data-type="all" aria-pressed="'+(coaType==='all')+'">All ('+counts.all+')</button>'+
+      TYPE_ORDER.map(function(tp){return '<button type="button" class="coa-tab" data-type="'+tp+'" aria-pressed="'+(coaType===tp)+'">'+TYPE_LABELS[tp]+' ('+(counts[tp]||0)+')</button>'}).join('');
+
+    var q=(coaSearch.value||'').trim().toLowerCase();
+    var indOnly=coaIndOnly.checked;
+    var filtered=all.filter(function(a){
+      if(coaType!=='all'&&a.type!==coaType)return false;
+      if(indOnly&&!a.industry)return false;
+      if(q){
+        var hay=(a.code+' '+a.name+' '+(a.schedule_iii||'')+' '+(a.tds_section||'')).toLowerCase();
+        if(hay.indexOf(q)<0)return false;
+      }
+      return true;
+    });
+
+    if(!filtered.length){
+      coaTree.innerHTML='<div class="coa-empty">No accounts match your current filter.</div>';
+      return;
+    }
+
+    var html='';
+    TYPE_ORDER.forEach(function(tp){
+      var listForType=filtered.filter(function(a){return a.type===tp});
+      if(!listForType.length)return;
+      var bySch={},schOrder=[];
+      listForType.forEach(function(a){
+        var key=a.schedule_iii||'General';
+        if(!bySch[key]){bySch[key]=[];schOrder.push(key)}
+        bySch[key].push(a);
+      });
+      html+='<div class="coa-group"><div class="coa-ghead">'+TYPE_LABELS[tp]+'<span>'+listForType.length+' account'+(listForType.length===1?'':'s')+'</span></div>';
+      schOrder.forEach(function(sch){
+        html+='<div class="coa-sch">'+esc(sch)+'</div>';
+        bySch[sch].forEach(function(a){
+          var badges='<span class="coa-badge'+(a.industry?' ind':'')+'">'+(a.industry?'Industry':'Base')+'</span>';
+          if(a.sys)badges+='<span class="coa-badge lock">Locked</span>';
+          if(a.gst_treatment)badges+='<span class="coa-badge">'+esc(GST_LABELS[a.gst_treatment]||a.gst_treatment)+'</span>';
+          if(a.tds_section)badges+='<span class="coa-badge">TDS '+esc(a.tds_section)+'</span>';
+          html+='<div class="coa-row"><div class="coa-left"><span class="coa-code">'+esc(a.code)+'</span><span class="coa-name">'+esc(a.name)+'</span></div><div class="coa-badges">'+badges+'</div></div>';
+        });
+      });
+      html+='</div>';
+    });
+    coaTree.innerHTML=html;
+  }
+
+  async function openCoaModal(name,trigger,fromTemplates){
+    coaReturnEl=trigger||document.activeElement;
+    coaFromTemplates=Boolean(fromTemplates);
+    coaActive=name||tpl.value||T[0][0];
+    coaType='all';
+    coaIndOnly.checked=false;
+    coaSearch.value='';
+    coaTplSelect.value=coaActive;
+    $('coaTitle').textContent=coaActive;
+    var match=T.find(function(t){return t[0]===coaActive});
+    $('coaDesc').textContent=match?match[1]:'';
+    coaTree.innerHTML='<div class="coa-empty">Loading chart of accounts...</div>';
+    coaModal.hidden=false;
+    document.body.classList.add('modal-open');
+    coaTplSelect.focus();
+    if(!coaData){
+      try{
+        var r=await fetch('/api/templates/preview');
+        if(r.ok){
+          var j=await r.json();
+          if(j&&Array.isArray(j.templates))coaData=j;
+        }
+      }catch(e){}
+    }
+    renderCoaTree();
+  }
+
+  function closeCoaModal(){
+    coaModal.hidden=true;
+    document.body.classList.remove('modal-open');
+    if(coaReturnEl&&typeof coaReturnEl.focus==='function')coaReturnEl.focus();
+  }
+
+  $('previewTpl').addEventListener('click',function(){openCoaModal(tpl.value||T[0][0],this,false)});
+  document.addEventListener('click',function(e){
+    var card=e.target.closest('.card-preview[data-tpl]');
+    if(card)openCoaModal(card.dataset.tpl,e.target.closest('.tpl-link')||card,true);
+  });
+  coaTplSelect.addEventListener('change',function(){coaActive=this.value;renderCoaTree()});
+  coaTabs.addEventListener('click',function(e){
+    var b=e.target.closest('.coa-tab');
+    if(!b)return;
+    coaType=b.dataset.type;
+    renderCoaTree();
+  });
+  coaIndOnly.addEventListener('change',renderCoaTree);
+  coaSearch.addEventListener('input',renderCoaTree);
+  $('coaCloseX').addEventListener('click',closeCoaModal);
+  $('coaCloseBtn').addEventListener('click',closeCoaModal);
+  coaModal.addEventListener('click',function(e){if(e.target===coaModal)closeCoaModal()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!coaModal.hidden)closeCoaModal()});
+  $('coaUseBtn').addEventListener('click',function(){
+    if(coaActive){
+      tpl.value=coaActive;
+      fail('template','');
+    }
+    closeCoaModal();
+    if(coaFromTemplates)location.hash='#get-started';
+  });
+})();
+</script>
+</body>
+</html>
