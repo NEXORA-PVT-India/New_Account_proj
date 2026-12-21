@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workspace – ABLE Heat Engineering</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02040a;--card:#0a1230;--line:#15244f;--text:#f4f7ff;--muted:#8fa0c8;--accent:#2563ff;--accent2:#7aa2ff;--err:#f87171;--ok:#4ade80;--warn:#fbbf24;color-scheme:dark;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:radial-gradient(40% 50% at 0 40%,rgba(20,80,255,.35),transparent 70%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+a{color:var(--accent2)}
+button,input,select,textarea{font:inherit}
+.btn{background:#fff;color:#000;border:0;border-radius:99px;padding:10px 20px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{opacity:.9}
+.btn.pill{background:#050a1a;color:#fff;border:1px solid var(--accent)}
+.btn.sm{padding:6px 14px;font-size:13px}
+.btn.danger{background:rgba(248,113,113,.15);color:var(--err);border:1px solid var(--err)}
+input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
+.f{margin-bottom:14px}
+.err{color:var(--err);font-size:13px;min-height:18px;margin:6px 0}
+.okmsg{color:var(--ok);font-size:13px;margin:6px 0}
+.muted{color:var(--muted);font-size:13px}
+.login{max-width:420px;margin:8vh auto;padding:32px;border:1px solid var(--line);border-radius:20px;background:rgba(10,18,48,.65)}
+.login h1{font:400 40px Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 6px}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:20px 14px;background:rgba(2,4,10,.75)}
+aside .brand{font-weight:600;margin-bottom:4px}
+aside small{color:var(--muted);display:block;margin-bottom:14px}
+aside .rolepill{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:3px 10px;border-radius:99px;border:1px solid var(--accent);color:var(--accent2);margin-bottom:14px}
+aside nav{display:grid;gap:4px}
+aside nav button{text-align:left;background:none;border:0;color:var(--muted);padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px}
+aside nav button:hover{color:#fff;background:rgba(37,99,255,.1)}
+aside nav button.on{background:#fff;color:#000;font-weight:600}
+main{padding:24px;overflow-x:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1.t{font:400 34px Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
+h2{font-size:18px;margin:24px 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(195px,1fr))}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card .k{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.card .v{font-size:22px;font-weight:600;margin-top:4px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:rgba(10,18,48,.4)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top}
+th{color:var(--muted);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+td.m,th.m{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700}
+.empty{color:var(--muted);padding:24px;text-align:center}
+.alert{border-left:3px solid var(--warn);padding:8px 12px;margin:0 0 10px;background:rgba(251,191,36,.08);border-radius:6px;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.lr{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs button{background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:13px}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;display:inline-block}
+.draft{color:var(--warn)}.posted{color:var(--ok)}.errtag{color:var(--err)}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:rgba(10,18,48,.45)}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}aside nav{grid-auto-flow:column;overflow-x:auto}.row,.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const $ = s => document.querySelector(s), root = $('#root');
+function h(t, a, ...c) {
+  const e = document.createElement(t);
+  for (const k in a || {}) {
+    if (k === 'on') for (const v in a.on) e.addEventListener(v, a.on[v]);
+    else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden') e[k] = Boolean(a[k]);
+    else if (k in e) e[k] = a[k];
+    else e.setAttribute(k, a[k]);
+  }
+  c.flat(Infinity).forEach(x => {
+    if (x === null || x === undefined || x === false) return;
+    e.append(x instanceof Node ? x : document.createTextNode(String(x)));
+  });
+  return e;
+}
+const inr = m => '₹' + (Number(m || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dmy = iso => (iso && /^\d{4}-\d{2}-\d{2}/.test(iso)) ? iso.slice(0, 10).split('-').reverse().join('-') : (iso || '');
+const toIso = s => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(String(s || '').trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const todayDmy = () => dmy(todayIso());
+const LABEL = { sales: 'Sales', purchase: 'Purchase', receipt: 'Receipt', payment: 'Payment', contra: 'Contra', journal: 'Journal', debit_note: 'Debit note', credit_note: 'Credit note' };
+
+async function api(p, o = {}) {
+  const r = await fetch('/api/' + p, {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    method: o.method || 'GET',
+    body: o.body ? JSON.stringify(o.body) : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 401 && me && !['login', 'invitations/accept', 'auth/mfa/setup', 'auth/mfa/verify', 'auth/mfa/disable'].includes(p)) {
+      resetSessionState();
+      login('Your session expired. Please sign in again.');
+    }
+    const e = new Error(j.error || 'Request failed');
+    e.status = r.status;
+    throw e;
+  }
+  return j;
+}
+
+function table(cols, rows, money = [], foot) {
+  const cell = (x, i, t) => h(t, { className: money.includes(i) ? 'm' : '' }, money.includes(i) && typeof x === 'number' ? inr(x) : x);
+  if (!rows.length) return h('div', { className: 'tw' }, h('div', { className: 'empty' }, 'No records yet.'));
+  return h('div', { className: 'tw' }, h('table', {},
+    h('thead', {}, h('tr', {}, cols.map((c, i) => cell(c, i, 'th')))),
+    h('tbody', {}, rows.map(r => h('tr', {}, r.map((x, i) => cell(x, i, 'td'))))),
+    foot ? h('tfoot', {}, h('tr', {}, foot.map((x, i) => cell(x, i, 'td')))) : null
+  ));
+}
+
+async function runBusy(btn, fn) {
+  if (btn) btn.disabled = true;
+  try { return await fn(); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+let me = null, view = 'dash', arg = null, dashPeriod = 'all', dashFrom = '', dashTo = '', lastInvite = null;
+function resetSessionState() { me = null; view = 'dash'; arg = null; dashPeriod = 'all'; dashFrom = ''; dashTo = ''; lastInvite = null; }
+
+function acceptInviteView(token) {
+  const err = h('div', { className: 'err' });
+  const pw = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'At least 8 characters' });
+  const pw2 = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Repeat password' });
+  const btn = h('button', { className: 'btn', type: 'submit', style: 'width:100%' }, 'Activate Account');
+  root.replaceChildren(
+    h('form', {
+      className: 'login',
+      on: {
+        submit: async e => {
+          e.preventDefault();
+          err.textContent = '';
+          if (pw.value.length < 8) { err.textContent = 'Password must be at least 8 characters.'; return; }
+          if (pw.value !== pw2.value) { err.textContent = 'Passwords do not match.'; return; }
+          await runBusy(btn, async () => {
+            try {
+              await api('invitations/accept', { method: 'POST', body: { token, password: pw.value } });
+              history.replaceState(null, '', '/app');
+              boot();
+            } catch (x) { err.textContent = x.message; }
+          });
+        }
+      }
+    },
+    h('div', { className: 'brand' }, 'ABLE Heat Engineering'),
+    h('h1', {}, 'Accept Invite'),
+    h('p', { className: 'muted', style: 'margin-top:0' }, 'Set a password to activate your invited workspace account.'),
+    h('div', { className: 'f' }, h('label', {}, 'New Password'), pw),
+    h('div', { className: 'f' }, h('label', {}, 'Confirm Password'), pw2),
+    err, btn,
+    h('p', { className: 'muted', style: 'margin-top:14px;text-align:center' }, h('a', { href: '/app' }, 'Back to sign in')))
+  );
+}
+
+function login(initialMsg = '') {
+  const err = h('div', { className: 'err' }, initialMsg);
+  const email = h('input', { type: 'email', autocomplete: 'username' });
+  const pw = h('input', { type: 'password', autocomplete: 'current-password' });
+  const totp = h('input', { placeholder: '6-digit code', maxLength: 6, inputMode: 'numeric', autocomplete: 'one-time-code' });
+  const mfaWrap = h('div', { className: 'f', hidden: true }, h('label', {}, 'Authenticator MFA Code'), totp);
+  const btn = h('button', { className: 'btn', type: 'submit', style: 'width:100%' }, 'Sign in');
+  root.replaceChildren(
+    h('form', {
+      className: 'login',
+      on: {
+        submit: async e => {
+          e.preventDefault();
+          err.textContent = '';
+          await runBusy(btn, async () => {
+            try {
+              const res = await api('login', { method: 'POST', body: { email: email.value, password: pw.value, totp: mfaWrap.hidden ? undefined : totp.value } });
+              if (res.mfa_required) { mfaWrap.hidden = false; totp.focus(); return; }
+              boot();
+            } catch (x) { err.textContent = x.message; }
+          });
+        }
+      }
+    },
+    h('div', { className: 'brand' }, 'ABLE Heat Engineering'),
+    h('h1', {}, 'Sign in'),
+    h('p', { className: 'muted', style: 'margin-top:0' }, 'Each role signs in to its dedicated workspace.'),
+    h('div', { className: 'f' }, h('label', {}, 'Email'), email),
+    h('div', { className: 'f' }, h('label', {}, 'Password'), pw),
+    mfaWrap, err, btn,
+    h('p', { className: 'muted', style: 'margin-top:14px;text-align:center' }, 'New business? ', h('a', { href: '/#get-started' }, 'Create an account')))
+  );
+}
+
+async function boot() {
+  const inviteTok = new URLSearchParams(location.search).get('invite');
+  if (inviteTok) return acceptInviteView(inviteTok);
+  try { me = await api('me'); } catch (e) { return login(); }
+  view = 'dash';
+  shell();
+}
+
+function go(v, a) { view = v; arg = a || null; shell(); }
+const set = (el, ...c) => el.replaceChildren(...c);
+
+function shell() {
+  const main = h('main', {});
+  const nav = h('nav', {}, me.nav.map(n => h('button', { className: n[0] === view ? 'on' : '', on: { click: () => go(n[0]) } }, n[1])));
+  root.replaceChildren(h('div', { className: 'shell' },
+    h('aside', {},
+      h('div', { className: 'brand' }, 'ABLE Heat Engineering'),
+      h('small', {}, me.tenant ? me.tenant.name : 'Platform Administration'),
+      h('span', { className: 'rolepill' }, me.role === 'ca' ? 'Accountant / CA' : me.role),
+      nav
+    ),
+    h('div', {},
+      h('div', { className: 'top', style: 'padding:24px 24px 0' },
+        h('div', {},
+          h('h1', { className: 't' }, me.title),
+          h('div', { className: 'muted' }, me.roleDescription || '')
+        ),
+        h('div', { className: 'quick' },
+          h('span', { className: 'muted' }, me.name + ' (' + me.email + ')'),
+          h('button', { className: 'btn pill sm', on: { click: async () => { try { await api('logout', { method: 'POST', body: {} }); } catch {} resetSessionState(); login(); } } }, 'Sign out')
+        )
+      ),
+      main
+    )
+  ));
+  main.append(h('div', { className: 'muted' }, 'Loading…'));
+  (V[view] || V.dash)(main).catch(e => main.replaceChildren(h('div', { className: 'err' }, e.message)));
+}
+
+const V = {
+  async dash(el) {
+    const qs = dashPeriod !== 'all' ? `?period=${dashPeriod}&from=${dashFrom}&to=${dashTo}` : '';
+    const d = await api('dashboard' + qs);
+    const out = [];
+
+    if (me.role === 'platform') {
+      out.push(
+        h('div', { className: 'quick' },
+          h('button', { className: 'btn pill sm', on: { click: () => go('tenants') } }, 'Manage Tenants & Plans'),
+          h('button', { className: 'btn pill sm', on: { click: () => go('templates') } }, 'Templates, Settings & Audit')
+        ),
+        h('h2', {}, 'Platform Overview'),
+        h('div', { className: 'grid' }, d.widgets.map(w => h('div', { className: 'card' }, h('div', { className: 'k' }, w.k), h('div', { className: 'v' }, w.v)))),
+        h('h2', {}, 'Recent Platform Audit'),
+        table(['Time', 'Actor', 'Action', 'Detail'], (d.recentAudit || []).map(a => [a.ts.slice(0, 16).replace('T', ' '), a.actor || 'System', a.action, a.detail]))
+      );
+      return set(el, ...out);
+    }
+
+    if (me.role === 'bookkeeper') {
+      out.push(
+        h('h2', {}, 'Quick Actions'),
+        h('div', { className: 'quick' }, (d.quickActions || []).map(qa =>
+          h('button', { className: 'btn pill sm', on: { click: () => go(qa.key, qa.arg) } }, qa.label)
+        )),
+        h('h2', {}, 'Today’s Operational Summary'),
+        h('div', { className: 'grid' }, d.widgets.map(w => h('div', { className: 'card' }, h('div', { className: 'k' }, w.k), h('div', { className: 'v' }, w.f === 'inr' ? inr(w.v) : w.v)))),
+        h('h2', {}, 'Recent Transaction Activity'),
+        table(['Voucher', 'Date', 'Type', 'Party', 'Status', 'Amount'], (d.recent || []).map(v => [v.no, dmy(v.date), LABEL[v.type] || v.type, v.party, v.status, v.amount]), [5])
+      );
+      return set(el, ...out);
+    }
+
+    if (me.role === 'ca') {
+      out.push(
+        h('div', { className: 'quick' },
+          h('button', { className: 'btn pill sm', on: { click: () => go('reports', 'trial-balance') } }, 'Trial Balance'),
+          h('button', { className: 'btn pill sm', on: { click: () => go('reports', 'profit-loss') } }, 'Profit & Loss'),
+          h('button', { className: 'btn pill sm', on: { click: () => go('reports', 'balance-sheet') } }, 'Balance Sheet'),
+          h('button', { className: 'btn pill sm', on: { click: () => go('compliance') } }, 'GST & TDS Working Papers'),
+          h('button', { className: 'btn pill sm', on: { click: () => go('banking') } }, 'Reconciliation Review'),
+          h('button', { className: 'btn pill sm', on: { click: () => go('settings') } }, 'Period Lock')
+        ),
+        h('h2', {}, 'Accounting Review Snapshot'),
+        h('div', { className: 'grid' }, d.widgets.map(w => h('div', { className: 'card' }, h('div', { className: 'k' }, w.k), h('div', { className: 'v' }, w.f === 'inr' ? inr(w.v) : (w.k === 'Period locked through' && w.v !== 'Not locked' ? dmy(w.v) : w.v)))))
+      );
+      return set(el, ...out);
+    }
+
+    // Owner / Admin / Viewer Dashboard
+    const pSel = h('select', { style: 'width:auto' },
+      [['all', 'All Time'], ['month', 'This Month'], ['quarter', 'Current Quarter'], ['fy', 'Current FY (Apr-Mar)'], ['custom', 'Custom Range']].map(([v, l]) => h('option', { value: v, selected: dashPeriod === v }, l))
+    );
+    const fInp = h('input', { placeholder: 'From DD-MM-YYYY', value: dmy(dashFrom), style: 'width:150px', hidden: dashPeriod !== 'custom' });
+    const tInp = h('input', { placeholder: 'To DD-MM-YYYY', value: dmy(dashTo), style: 'width:150px', hidden: dashPeriod !== 'custom' });
+    const pErr = h('div', { className: 'err' });
+    const applyBtn = h('button', { className: 'btn pill sm', hidden: dashPeriod !== 'custom', on: { click: () => {
+      const f = toIso(fInp.value), t = toIso(tInp.value);
+      if (!f || !t || f > t) { pErr.textContent = 'Enter valid From and To dates (DD-MM-YYYY).'; return; }
+      dashPeriod = 'custom'; dashFrom = f; dashTo = t; shell();
+    } } }, 'Apply');
+    pSel.addEventListener('change', () => {
+      if (pSel.value === 'custom') { fInp.hidden = false; tInp.hidden = false; applyBtn.hidden = false; }
+      else { dashPeriod = pSel.value; dashFrom = ''; dashTo = ''; shell(); }
+    });
+    const expQs = new URLSearchParams();
+    if (d.from) expQs.set('from', d.from);
+    if (d.to) expQs.set('to', d.to);
+    const expQStr = expQs.toString() ? '&' + expQs.toString() : '';
+
+    const bar = h('div', { className: 'quick', style: 'justify-content:space-between;margin-top:8px' },
+      h('div', { className: 'quick' }, h('span', { className: 'muted' }, 'Period:'), pSel, fInp, tInp, applyBtn, h('span', { className: 'tag' }, d.period || 'All Time')),
+      h('div', { className: 'quick' },
+        h('a', { className: 'btn pill sm', href: `/api/exports/report/profit-loss?format=excel${expQStr}` }, 'Export P&L Excel'),
+        h('a', { className: 'btn pill sm', href: `/api/exports/report/balance-sheet?format=pdf${d.to ? '&to=' + d.to : ''}` }, 'Export BS PDF')
+      )
+    );
+    out.push(bar, pErr);
+
+    (d.alerts || []).forEach(a => out.push(h('div', { className: 'alert', style: 'margin-top:10px' }, a)));
+
+    const hidden = new Set(d.layout?.hidden || []);
+    const visWidgets = d.widgets.filter(w => !hidden.has(w.k));
+    out.push(h('h2', {}, 'Key Financial Metrics'), h('div', { className: 'grid' }, visWidgets.map(w => h('div', { className: 'card' }, h('div', { className: 'k' }, w.k), h('div', { className: 'v' }, w.f === 'inr' ? inr(w.v) : w.v)))));
+
+    if (d.details) {
+      const det = d.details;
+      out.push(h('div', { className: 'grid2', style: 'margin-top:18px' },
+        h('div', { className: 'card' },
+          h('h3', {}, 'Key Ratios & Liquidity'),
+          h('div', { className: 'muted' }, `Net Margin: ${det.ratios.netMarginPct}% · Current Ratio: ${det.ratios.currentRatio}`),
+          h('div', { className: 'muted' }, `Debtor Days: ${det.ratios.debtorDays} · Creditor Days: ${det.ratios.creditorDays}`),
+          h('div', { className: 'muted', style: 'margin-top:6px' }, `Unreconciled Bank Items: ${det.unreconciledCount} (${inr(det.unreconciledAmount)})`)
+        ),
+        h('div', { className: 'card' },
+          h('h3', {}, 'GST, TDS & Tamil Nadu Levies'),
+          h('div', { className: 'muted' }, `GST Output: ${inr(det.gst.output)} · Input Credit: ${inr(det.gst.inputCredit)} · Net: ${inr(det.gst.netPayable)}`),
+          h('div', { className: 'muted' }, `GSTR-2B Mismatches: ${det.gst.mismatches}`),
+          h('div', { className: 'muted', style: 'margin-top:6px' }, `TDS Payable: ${inr(det.tdsAndLevies.tdsPayable)} · PT Payable: ${inr(det.tdsAndLevies.professionalTaxPayable)} · TN LWF: ${inr(det.tdsAndLevies.tnLwfPayable)}`)
+        )
+      ));
+
+      out.push(h('div', { className: 'grid2', style: 'margin-top:16px' },
+        h('div', {}, h('h2', {}, 'Top Debtors'), table(['Customer', 'Age (Days)', 'Outstanding'], det.topDebtors.map(x => [x.name, x.age, x.amount]), [2])),
+        h('div', {}, h('h2', {}, 'Top Creditors'), table(['Vendor', 'Age (Days)', 'Outstanding'], det.topCreditors.map(x => [x.name, x.age, x.amount]), [2]))
+      ));
+
+      out.push(h('h2', {}, 'Compliance Calendar (Upcoming)'),
+        table(['Compliance Item', 'Category', 'Due Date', 'Status'], (det.complianceDue || []).map(c => [c.title, c.category, dmy(c.due_date), c.status])));
+    }
+
+    // Widget customization (per-user layout) & Owner alert thresholds
+    const msgL = h('div', { className: 'err' });
+    const custDet = h('details', {}, h('summary', {}, 'Customize Dashboard Widgets'),
+      h('div', { className: 'quick', style: 'margin-top:10px' }, d.widgets.map(w => {
+        const cb = h('input', { type: 'checkbox', checked: !hidden.has(w.k), style: 'width:auto' });
+        cb.dataset.wname = w.k;
+        return h('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:400' }, cb, w.k);
+      })),
+      msgL,
+      h('button', {
+        className: 'btn pill sm', style: 'margin-top:10px',
+        on: {
+          click: async () => {
+            msgL.textContent = '';
+            try {
+              const hList = [...custDet.querySelectorAll('input[type=checkbox]')].filter(c => !c.checked).map(c => c.dataset.wname);
+              await api('dashboard/layout', { method: 'POST', body: { hidden: hList, order: [] } });
+              shell();
+            } catch (e) { msgL.textContent = e.message; }
+          }
+        }
+      }, 'Save Layout')
+    );
+    out.push(custDet);
+
+    if (d.alertRules) {
+      const minCash = h('input', { value: (d.alertRules.min_cash / 100).toFixed(2) });
+      const msgA = h('div', { className: 'okmsg' });
+      const errA = h('div', { className: 'err' });
+      out.push(h('details', {}, h('summary', {}, 'Owner Alert Thresholds'),
+        h('div', { className: 'row', style: 'margin-top:10px' },
+          h('div', { className: 'f' }, h('label', {}, 'Minimum Cash Alert (INR)'), minCash),
+          h('div', { className: 'f', style: 'display:flex;align-items:flex-end' },
+            h('button', {
+              className: 'btn pill sm',
+              on: { click: async () => {
+                msgA.textContent = ''; errA.textContent = '';
+                try { await api('dashboard/alerts', { method: 'POST', body: { min_cash: minCash.value } }); msgA.textContent = 'Alert thresholds saved.'; }
+                catch (e) { errA.textContent = e.message; }
+              } }
+            }, 'Save Thresholds'))
+        ), errA, msgA));
+    }
+
+    if (d.activity) {
+      out.push(h('h2', {}, 'Recent Activity (Owner & Admin Only)'),
+        table(['Time', 'Action', 'Detail'], d.activity.map(a => [a.ts.slice(0, 16).replace('T', ' '), a.action, a.detail])));
+    }
+    set(el, ...out);
+  },
+
+  async entry(el) {
+    const [acctsAll, parties] = await Promise.all([api('accounts'), api('parties').catch(() => [])]);
+    const accts = acctsAll.filter(a => a.active);
+    const msg = h('div', { className: 'err' }), tot = h('div', { className: 'muted', style: 'margin:8px 0' });
+    const type = h('select', {}, Object.keys(LABEL).map(k => h('option', { value: k, selected: k === (arg || 'journal') }, LABEL[k])));
+    const date = h('input', { value: todayDmy(), placeholder: 'DD-MM-YYYY' });
+    const partySel = h('select', {}, h('option', { value: '' }, 'Select saved customer/vendor (optional)'), parties.map(p => h('option', { value: p.id }, `${p.name} (${p.kind})`)));
+    const party = h('input', { placeholder: 'Or type party name' });
+    const narr = h('input', { placeholder: 'Transaction description / purpose' });
+
+    // GST, E-Invoice, E-Way, TDS, Attachment fields
+    const partyGstin = h('input', { placeholder: '15-char GSTIN', maxLength: 15 });
+    const invNo = h('input', { placeholder: 'Invoice / Bill No' });
+    const hsnSac = h('input', { placeholder: 'HSN / SAC' });
+    const pos = h('input', { placeholder: 'State Code (e.g. 33)', maxLength: 2, value: me.tenant?.state_code || '33' });
+    const supplyType = h('select', {}, [['intra', 'Intra-state (CGST+SGST)'], ['inter', 'Inter-state (IGST)'], ['export', 'Export'], ['sez', 'SEZ'], ['deemed_export', 'Deemed Export']].map(x => h('option', { value: x[0] }, x[1])));
+    const taxable = h('input', { placeholder: '0.00', inputMode: 'decimal' });
+    const cgst = h('input', { placeholder: '0.00', inputMode: 'decimal' });
+    const sgst = h('input', { placeholder: '0.00', inputMode: 'decimal' });
+    const igst = h('input', { placeholder: '0.00', inputMode: 'decimal' });
+    const irn = h('input', { placeholder: 'IRN (optional)' });
+    const eway = h('input', { placeholder: 'E-way Bill No (optional)' });
+    const att = h('input', { placeholder: 'Supporting bill/receipt filename (optional)' });
+
+    partySel.addEventListener('change', () => {
+      const p = parties.find(x => String(x.id) === partySel.value);
+      if (p) { party.value = p.name; if (p.gstin) partyGstin.value = p.gstin; if (p.state_code) pos.value = p.state_code; }
+    });
+
+    const rows = h('div');
+    const mk = () => {
+      const r = h('div', { className: 'lr' },
+        h('select', {}, h('option', { value: '' }, 'Select account'), accts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name))),
+        h('input', { placeholder: 'Debit (₹)', inputMode: 'decimal' }),
+        h('input', { placeholder: 'Credit (₹)', inputMode: 'decimal' })
+      );
+      r.addEventListener('input', calc);
+      return r;
+    };
+    const calc = () => {
+      let d = 0, c = 0;
+      [...rows.children].forEach(r => { d += parseFloat(r.children[1].value) || 0; c += parseFloat(r.children[2].value) || 0; });
+      const dm = Math.round(d * 100), cm = Math.round(c * 100);
+      tot.textContent = `Debit ${inr(dm)} · Credit ${inr(cm)}` + (dm === cm ? ' · Balanced' : ' · Not balanced');
+    };
+    rows.append(mk(), mk()); calc();
+
+    const draftBtn = h('button', { className: 'btn pill', on: { click: () => submit(false, draftBtn) } }, 'Save Draft');
+    const postBtn = h('button', { className: 'btn', on: { click: () => submit(true, postBtn) } }, 'Post Voucher');
+    const submit = async (post, btn) => {
+      msg.textContent = '';
+      const iso = toIso(date.value);
+      if (!iso) { msg.textContent = 'Enter the date as DD-MM-YYYY.'; return; }
+      draftBtn.disabled = true; postBtn.disabled = true;
+      try {
+        await api('vouchers', {
+          method: 'POST',
+          body: {
+            type: type.value, date: iso, party: party.value, party_id: partySel.value || null,
+            narration: narr.value, party_gstin: partyGstin.value, invoice_no: invNo.value,
+            hsn_sac: hsnSac.value, place_of_supply: pos.value, supply_type: supplyType.value,
+            taxable_value: taxable.value || 0, cgst: cgst.value || 0, sgst: sgst.value || 0, igst: igst.value || 0,
+            irn: irn.value, eway_no: eway.value, attachment_name: att.value, post,
+            lines: [...rows.children].map(r => ({ account_id: r.children[0].value, debit: r.children[1].value, credit: r.children[2].value }))
+          }
+        });
+        go('history');
+      } catch (e) { msg.textContent = e.message; draftBtn.disabled = false; postBtn.disabled = false; }
+    };
+
+    set(el,
+      h('h2', {}, 'New Voucher / Double-Entry Transaction'),
+      h('div', { className: 'row3' },
+        h('div', { className: 'f' }, h('label', {}, 'Voucher type'), type),
+        h('div', { className: 'f' }, h('label', {}, 'Date (DD-MM-YYYY)'), date),
+        h('div', { className: 'f' }, h('label', {}, 'Saved Party'), partySel)
+      ),
+      h('div', { className: 'row' },
+        h('div', { className: 'f' }, h('label', {}, 'Party name'), party),
+        h('div', { className: 'f' }, h('label', {}, 'Narration / description'), narr)
+      ),
+      h('details', {}, h('summary', {}, 'GST, E-Invoice, E-Way Bill & Attachment Details (Optional)'),
+        h('div', { className: 'row3', style: 'margin-top:10px' },
+          h('div', { className: 'f' }, h('label', {}, 'Party GSTIN'), partyGstin),
+          h('div', { className: 'f' }, h('label', {}, 'Invoice / Ref No'), invNo),
+          h('div', { className: 'f' }, h('label', {}, 'HSN / SAC'), hsnSac)
+        ),
+        h('div', { className: 'row3' },
+          h('div', { className: 'f' }, h('label', {}, 'Place of Supply (State Code)'), pos),
+          h('div', { className: 'f' }, h('label', {}, 'Supply Type'), supplyType),
+          h('div', { className: 'f' }, h('label', {}, 'Taxable Value (₹)'), taxable)
+        ),
+        h('div', { className: 'row3' },
+          h('div', { className: 'f' }, h('label', {}, 'CGST (₹)'), cgst),
+          h('div', { className: 'f' }, h('label', {}, 'SGST (₹)'), sgst),
+          h('div', { className: 'f' }, h('label', {}, 'IGST (₹)'), igst)
+        ),
+        h('div', { className: 'row3' },
+          h('div', { className: 'f' }, h('label', {}, 'IRN'), irn),
+          h('div', { className: 'f' }, h('label', {}, 'E-Way Bill No'), eway),
+          h('div', { className: 'f' }, h('label', {}, 'Attachment Reference'), att)
+        )
+      ),
+      h('label', {}, 'Ledger Lines'), rows,
+      h('button', { className: 'btn pill sm', type: 'button', on: { click: () => rows.append(mk()) } }, 'Add Line'),
+      tot, msg,
+      h('div', { className: 'quick' }, draftBtn, postBtn)
+    );
+  },
+
+  async history(el) {
+    const [vs, rjs, acctsAll] = await Promise.all([api('vouchers'), api('recurring-journals'), api('accounts').catch(() => [])]);
+    const accts = acctsAll.filter(a => a.active);
+    const msg = h('div', { className: 'err' }), detailBox = h('div');
+    const doit = async p => { try { await api(p, { method: 'POST', body: {} }); go('history'); } catch (e) { msg.textContent = e.message; } };
+    const inspect = async id => {
+      try {
+        const v = await api('vouchers/' + id);
+        set(detailBox, h('div', { className: 'card', style: 'margin:14px 0' },
+          h('h3', {}, `${v.no} · ${LABEL[v.type] || v.type} · ${dmy(v.date)} · ${v.status}`),
+          h('div', { className: 'muted', style: 'margin-bottom:8px' }, `Party: ${v.party || '-'} · GSTIN: ${v.party_gstin || '-'} · Narration: ${v.narration || '-'}`),
+          table(['Code', 'Account', 'Debit', 'Credit'], v.lines.map(l => [l.code, l.name, l.debit, l.credit]), [2, 3])
+        ));
+      } catch (e) { msg.textContent = e.message; }
+    };
+    const act = v => {
+      const b = [h('button', { className: 'btn pill sm', on: { click: () => inspect(v.id) } }, 'View')];
+      if (me.perms.includes('entry')) {
+        if (v.status === 'Draft') b.push(h('button', { className: 'btn pill sm', on: { click: () => doit('vouchers/' + v.id + '/post') } }, 'Post'));
+        if (v.status === 'Posted' && !v.reversed_by && !v.reversal_of) b.push(h('button', { className: 'btn pill sm', on: { click: () => doit('vouchers/' + v.id + '/reverse') } }, 'Reverse'));
+      }
+      if (v.reversed_by) b.push(h('span', { className: 'tag errtag' }, 'Reversed'));
+      if (v.reversal_of) b.push(h('span', { className: 'tag draft' }, 'Reversal'));
+      return h('div', { className: 'quick' }, b);
+    };
+
+    const rjName = h('input', { placeholder: 'e.g. Monthly Rent' });
+    const rjFreq = h('select', {}, ['daily', 'weekly', 'monthly', 'quarterly', 'yearly'].map(f => h('option', { value: f, selected: f === 'monthly' }, f)));
+    const rjNext = h('input', { value: todayDmy(), placeholder: 'DD-MM-YYYY' });
+    const rjDr = h('select', {}, accts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name)));
+    const rjCr = h('select', {}, accts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name)));
+    const rjAmt = h('input', { placeholder: '0.00', inputMode: 'decimal' });
+    const rjParty = h('input', { placeholder: 'Party (optional)' });
+    const rjBtn = h('button', { className: 'btn pill sm', on: { click: async () => {
+      msg.textContent = '';
+      const iso = toIso(rjNext.value);
+      if (!iso) { msg.textContent = 'Enter recurring next date as DD-MM-YYYY.'; return; }
+      await runBusy(rjBtn, async () => {
+        try {
+          await api('recurring-journals', { method: 'POST', body: {
+            name: rjName.value, type: 'journal', frequency: rjFreq.value, next_date: iso, party: rjParty.value,
+            lines: [{ account_id: rjDr.value, debit: rjAmt.value, credit: '' }, { account_id: rjCr.value, debit: '', credit: rjAmt.value }]
+          } });
+          go('history');
+        } catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Save Recurring Template');
+
+    set(el,
+      h('h2', {}, 'Transactions & Vouchers'),
+      h('p', { className: 'muted' }, 'Posted entries are immutable and corrected only via reversal entries.'),
+      msg, detailBox,
+      vs.length
+        ? h('div', { className: 'tw' }, h('table', {},
+            h('thead', {}, h('tr', {}, ['Voucher', 'Date', 'Type', 'Party', 'Status', 'Amount', 'Actions'].map((c, i) => h('th', { className: i === 5 ? 'm' : '' }, c)))),
+            h('tbody', {}, vs.map(v => h('tr', {},
+              h('td', {}, v.no), h('td', {}, dmy(v.date)), h('td', {}, LABEL[v.type] || v.type),
+              h('td', {}, v.party), h('td', { className: v.status === 'Draft' ? 'draft' : 'posted' }, v.status),
+              h('td', { className: 'm' }, inr(v.amount)), h('td', {}, act(v))
+            )))
+          ))
+        : h('div', { className: 'tw' }, h('div', { className: 'empty' }, 'No transactions yet.')),
+      h('h2', {}, 'Recurring Journals'),
+      table(['Name', 'Frequency', 'Next Date', 'Party', 'Action'], rjs.map(r => [
+        r.name, r.frequency, dmy(r.next_date), r.party || '-',
+        me.perms.includes('entry') ? h('button', { className: 'btn pill sm', on: { click: () => doit('recurring-journals/' + r.id + '/run') } }, 'Run Now') : ''
+      ])),
+      me.perms.includes('entry') && accts.length ? h('details', {}, h('summary', {}, 'Create Recurring Journal Template'),
+        h('div', { className: 'row3', style: 'margin-top:10px' },
+          h('div', { className: 'f' }, h('label', {}, 'Name'), rjName),
+          h('div', { className: 'f' }, h('label', {}, 'Frequency'), rjFreq),
+          h('div', { className: 'f' }, h('label', {}, 'Next Date (DD-MM-YYYY)'), rjNext)
+        ),
+        h('div', { className: 'row3' },
+          h('div', { className: 'f' }, h('label', {}, 'Debit Account'), rjDr),
+          h('div', { className: 'f' }, h('label', {}, 'Credit Account'), rjCr),
+          h('div', { className: 'f' }, h('label', {}, 'Amount (₹)'), rjAmt)
+        ),
+        h('div', { className: 'f' }, h('label', {}, 'Party (Optional)'), rjParty),
+        rjBtn
+      ) : null
+    );
+  },
+
+  async accounts(el) {
+    const [a, privs] = await Promise.all([api('accounts'), api('coa/private-templates').catch(() => [])]);
+    const msg = h('div', { className: 'err' });
+    const code = h('input'), name = h('input'), type = h('select', {}, ['asset', 'liability', 'equity', 'income', 'expense'].map(t => h('option', { value: t }, t)));
+    const tplName = h('input', { placeholder: 'Private template name' });
+
+    const rows = a.map(x => {
+      const actCell = me.perms.includes('coa') && !x.sys
+        ? h('button', {
+            className: 'btn pill sm',
+            on: { click: async () => { try { await api('accounts/' + x.id + '/update', { method: 'POST', body: { active: !x.active } }); go('accounts'); } catch (e) { msg.textContent = e.message; } } }
+          }, x.active ? 'Deactivate' : 'Activate')
+        : (x.sys ? 'System Locked' : (x.active ? 'Active' : 'Inactive'));
+      return [x.code, x.name, x.type, x.schedule_iii || '-', x.net, actCell];
+    });
+
+    set(el,
+      h('h2', {}, 'Chart of Accounts'),
+      table(['Code', 'Name', 'Type', 'Schedule III', 'Net Balance', 'Control'], rows, [4]),
+      me.perms.includes('coa') ? h('div', {},
+        h('h2', {}, 'Add Account'),
+        h('div', { className: 'row3' },
+          h('div', { className: 'f' }, h('label', {}, 'Code'), code),
+          h('div', { className: 'f' }, h('label', {}, 'Name'), name),
+          h('div', { className: 'f' }, h('label', {}, 'Type'), type)
+        ), msg,
+        h('div', { className: 'quick' },
+          h('button', { className: 'btn', on: { click: async () => { try { await api('accounts', { method: 'POST', body: { code: code.value, name: name.value, type: type.value } }); go('accounts'); } catch (e) { msg.textContent = e.message; } } } }, 'Add Account'),
+          tplName,
+          h('button', { className: 'btn pill', on: { click: async () => { try { await api('coa/private-templates', { method: 'POST', body: { name: tplName.value } }); go('accounts'); } catch (e) { msg.textContent = e.message; } } } }, 'Save as Private Template')
+        ),
+        privs.length ? h('div', { style: 'margin-top:16px' }, h('h3', {}, 'Saved Private Templates'), table(['Name', 'Created'], privs.map(p => [p.name, p.created.slice(0, 10)]))) : null
+      ) : null
+    );
+  },
+
+  async parties(el) {
+    const list = await api('parties');
+    const msg = h('div', { className: 'err' }), stBox = h('div');
+    const kind = h('select', {}, [['customer', 'Customer'], ['vendor', 'Vendor']].map(k => h('option', { value: k[0], selected: k[0] === (arg || 'customer') }, k[1])));
+    const name = h('input'), gstin = h('input', { maxLength: 15 }), phone = h('input'), email = h('input', { type: 'email' }), pin = h('input', { maxLength: 6 });
+
+    const viewStmt = async id => {
+      const s = await api(`parties/${id}/statement`);
+      set(stBox, h('div', { className: 'card', style: 'margin:14px 0' },
+        h('h3', {}, `Statement: ${s.party.name} (${s.party.kind})`),
+        table(['Date', 'Voucher', 'Type', 'Narration', 'Amount'], s.rows.map(r => [dmy(r.date), r.no, r.type, r.narration, r.amount]), [4])
+      ));
+    };
+
+    set(el,
+      h('h2', {}, 'Customers & Vendors'),
+      stBox,
+      table(['Kind', 'Name', 'GSTIN', 'State', 'Phone', 'Statement'],
+        list.map(p => [p.kind, p.name, p.gstin || '-', p.state_code || '-', p.phone || '-', h('button', { className: 'btn pill sm', on: { click: () => viewStmt(p.id) } }, 'Statement')])
+      ),
+      h('h2', {}, 'Add Customer / Vendor'),
+      h('div', { className: 'row3' },
+        h('div', { className: 'f' }, h('label', {}, 'Type'), kind),
+        h('div', { className: 'f' }, h('label', {}, 'Name'), name),
+        h('div', { className: 'f' }, h('label', {}, 'GSTIN (optional)'), gstin)
+      ),
+      h('div', { className: 'row3' },
+        h('div', { className: 'f' }, h('label', {}, 'Phone'), phone),
+        h('div', { className: 'f' }, h('label', {}, 'Email'), email),
+        h('div', { className: 'f' }, h('label', {}, 'PIN Code'), pin)
+      ), msg,
+      h('button', { className: 'btn', on: { click: async () => {
+        try {
+          await api('parties', { method: 'POST', body: { kind: kind.value, name: name.value, gstin: gstin.value, phone: phone.value, email: email.value, pin: pin.value } });
+          go('parties');
+        } catch (e) { msg.textContent = e.message; }
+      } } }, 'Save Party')
+    );
+  },
+
+  async expenses(el) {
+    const [exps, bills, accts, parties] = await Promise.all([api('expenses'), api('bills'), api('accounts'), api('parties')]);
+    const expAccts = accts.filter(a => a.active && a.type === 'expense');
+    const payAccts = accts.filter(a => a.active && (['1001', '1002', '1010'].includes(a.code) || a.type === 'asset'));
+    const vendors = parties.filter(p => p.kind === 'vendor');
+    const tdsOpts = ['194C', '194J', '194I', '194H', '194Q'];
+    const msg = h('div', { className: 'err' });
+
+    const edate = h('input', { value: todayDmy(), placeholder: 'DD-MM-YYYY' });
+    const evendSel = h('select', {}, h('option', { value: '' }, 'Select saved vendor (optional)'), vendors.map(v => h('option', { value: v.id }, v.name)));
+    const evend = h('input', { placeholder: 'Vendor name' });
+    evendSel.addEventListener('change', () => { const v = vendors.find(x => String(x.id) === evendSel.value); if (v) evend.value = v.name; });
+    const eamt = h('input', { placeholder: '0.00', inputMode: 'decimal' }), egst = h('input', { placeholder: '0.00', inputMode: 'decimal' }), etds = h('input', { placeholder: '0.00', inputMode: 'decimal' });
+    const etdsSec = h('select', {}, tdsOpts.map(s => h('option', { value: s }, s)));
+    const enarr = h('input'), erec = h('input', { placeholder: 'Receipt filename' });
+    const ecat = h('select', {}, expAccts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name)));
+    const epay = h('select', {}, payAccts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name)));
+
+    const bvendSel = h('select', {}, h('option', { value: '' }, 'Select saved vendor (optional)'), vendors.map(v => h('option', { value: v.id }, v.name)));
+    const bvend = h('input', { placeholder: 'Vendor name' });
+    bvendSel.addEventListener('change', () => { const v = vendors.find(x => String(x.id) === bvendSel.value); if (v) bvend.value = v.name; });
+    const bno = h('input', { placeholder: 'Bill No' }), bdate = h('input', { value: todayDmy(), placeholder: 'DD-MM-YYYY' }), bdue = h('input', { value: todayDmy(), placeholder: 'DD-MM-YYYY' });
+    const bamt = h('input', { placeholder: '0.00', inputMode: 'decimal' }), bgst = h('input', { placeholder: '0.00', inputMode: 'decimal' }), btds = h('input', { placeholder: '0.00', inputMode: 'decimal' });
+    const btdsSec = h('select', {}, tdsOpts.map(s => h('option', { value: s }, s)));
+    const bcat = h('select', {}, expAccts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name)));
+
+    const expBtn = h('button', { className: 'btn', on: { click: async () => {
+      msg.textContent = '';
+      const iso = toIso(edate.value);
+      if (!iso) { msg.textContent = 'Enter expense date as DD-MM-YYYY.'; return; }
+      await runBusy(expBtn, async () => {
+        try {
+          await api('expenses', { method: 'POST', body: {
+            date: iso, category_account_id: ecat.value, pay_account_id: epay.value,
+            amount: eamt.value, gst_amount: egst.value || 0, tds_amount: etds.value || 0, tds_section: etdsSec.value,
+            vendor_id: evendSel.value || null, vendor_name: evend.value, receipt_name: erec.value, narration: enarr.value
+          } });
+          go('expenses');
+        } catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Record Expense');
+
+    const billBtn = h('button', { className: 'btn', on: { click: async () => {
+      msg.textContent = '';
+      const bIso = toIso(bdate.value), dIso = toIso(bdue.value);
+      if (!bIso || !dIso) { msg.textContent = 'Enter bill and due dates as DD-MM-YYYY.'; return; }
+      await runBusy(billBtn, async () => {
+        try {
+          await api('bills', { method: 'POST', body: {
+            vendor_id: bvendSel.value || null, vendor_name: bvend.value, bill_no: bno.value,
+            bill_date: bIso, due_date: dIso, expense_account_id: bcat.value,
+            amount: bamt.value, gst_amount: bgst.value || 0, tds_amount: btds.value || 0, tds_section: btdsSec.value
+          } });
+          go('expenses');
+        } catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Save Bill');
+
+    const payBill = async (id, btn, payAccountId) => {
+      msg.textContent = '';
+      await runBusy(btn, async () => {
+        try { await api(`bills/${id}/pay`, { method: 'POST', body: { date: todayIso(), pay_account_id: payAccountId } }); go('expenses'); }
+        catch (e) { msg.textContent = e.message; }
+      });
+    };
+
+    set(el,
+      h('h2', {}, 'Expenses & Vendor Bills'), msg,
+      h('div', { className: 'grid2' },
+        h('div', { className: 'card' },
+          h('h3', {}, 'Record Expense'),
+          h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Date (DD-MM-YYYY)'), edate), h('div', { className: 'f' }, h('label', {}, 'Saved Vendor'), evendSel)),
+          h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Category'), ecat), h('div', { className: 'f' }, h('label', {}, 'Paid From'), epay)),
+          h('div', { className: 'row3' }, h('div', { className: 'f' }, h('label', {}, 'Amount (₹)'), eamt), h('div', { className: 'f' }, h('label', {}, 'GST (₹)'), egst), h('div', { className: 'f' }, h('label', {}, 'TDS (₹)'), etds)),
+          h('div', { className: 'row3' }, h('div', { className: 'f' }, h('label', {}, 'TDS Sec'), etdsSec), h('div', { className: 'f' }, h('label', {}, 'Vendor'), evend), h('div', { className: 'f' }, h('label', {}, 'Receipt'), erec)),
+          h('div', { className: 'f' }, h('label', {}, 'Narration'), enarr),
+          expBtn
+        ),
+        h('div', { className: 'card' },
+          h('h3', {}, 'Create Vendor Bill'),
+          h('div', { className: 'f' }, h('label', {}, 'Saved Vendor'), bvendSel),
+          h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Vendor'), bvend), h('div', { className: 'f' }, h('label', {}, 'Bill No'), bno)),
+          h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Bill Date'), bdate), h('div', { className: 'f' }, h('label', {}, 'Due Date'), bdue)),
+          h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Expense Account'), bcat), h('div', { className: 'f' }, h('label', {}, 'TDS Section'), btdsSec)),
+          h('div', { className: 'row3' }, h('div', { className: 'f' }, h('label', {}, 'Amount (₹)'), bamt), h('div', { className: 'f' }, h('label', {}, 'GST (₹)'), bgst), h('div', { className: 'f' }, h('label', {}, 'TDS (₹)'), btds)),
+          billBtn
+        )
+      ),
+      h('h2', {}, 'Recent Expenses'),
+      table(['Date', 'Voucher', 'Category', 'Vendor', 'Status', 'Amount', 'GST', 'TDS'], exps.map(e => [dmy(e.date), e.voucher_no, e.category_name, e.vendor_name || '-', e.status || 'Posted', e.amount, e.gst_amount, e.tds_amount || 0]), [5, 6, 7]),
+      h('h2', {}, 'Vendor Bills'),
+      table(['Bill No', 'Vendor', 'Due Date', 'Status', 'Net Payable', 'Paid', 'Action'],
+        bills.map(b => {
+          let act = 'Paid';
+          if (b.status !== 'Paid') {
+            const pAcc = h('select', { style: 'width:auto;min-width:120px' }, payAccts.map(a => h('option', { value: a.id, selected: a.code === '1002' }, a.code + ' · ' + a.name)));
+            const pBtn = h('button', { className: 'btn pill sm', on: { click: () => payBill(b.id, pBtn, pAcc.value) } }, 'Pay');
+            act = h('div', { className: 'quick' }, pAcc, pBtn);
+          }
+          return [b.bill_no, b.vendor_name, dmy(b.due_date), b.status, b.amount, b.paid_amount, act];
+        }), [4, 5])
+    );
+  },
+
+  async banking(el) {
+    const [b, accts] = await Promise.all([api('banking'), api('accounts')]);
+    const activeAccts = accts.filter(a => a.active);
+    const msg = h('div', { className: 'err' });
+    const csvTxt = h('textarea', { placeholder: 'Paste CSV (date,description,reference,debit,credit) or OFX statement content' });
+    const baSel = h('select', {}, h('option', { value: '' }, 'Default Bank Account'), b.bankAccounts.map(ba => h('option', { value: ba.id }, `${ba.bank_name} (${ba.code})`)));
+    const kw = h('input', { placeholder: 'Keyword (e.g. TANGEDCO / RENT)' });
+    const rAcc = h('select', {}, activeAccts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name)));
+
+    const bName = h('input', { placeholder: 'e.g. HDFC Current Account' });
+    const bNo = h('input', { placeholder: 'Account Number (optional)' });
+    const bIfsc = h('input', { placeholder: 'IFSC (e.g. HDFC0001234)', maxLength: 11 });
+    const bLedger = h('select', {}, activeAccts.filter(a => a.type === 'asset').map(a => h('option', { value: a.id, selected: a.code === '1002' }, a.code + ' · ' + a.name)));
+
+    const matchRow = async (txnId, accId, btn) => {
+      msg.textContent = '';
+      await runBusy(btn, async () => {
+        try { await api('banking/match', { method: 'POST', body: { transaction_id: txnId, account_id: accId } }); go('banking'); }
+        catch (e) { msg.textContent = e.message; }
+      });
+    };
+
+    const impBtn = h('button', { className: 'btn', style: 'margin-top:10px', on: { click: async () => {
+      msg.textContent = '';
+      const v = csvTxt.value.trim();
+      if (!v) { msg.textContent = 'Paste CSV or OFX statement content first.'; return; }
+      await runBusy(impBtn, async () => {
+        try {
+          const body = v.includes('<OFX>') || v.includes('<STMTTRN>') ? { ofx: v, bank_account_id: baSel.value || undefined } : { csv: v };
+          await api('banking/import', { method: 'POST', body });
+          go('banking');
+        } catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Import Statement');
+
+    const ruleBtn = h('button', { className: 'btn pill', on: { click: async () => {
+      msg.textContent = '';
+      await runBusy(ruleBtn, async () => {
+        try { await api('banking/rules', { method: 'POST', body: { keyword: kw.value, account_id: rAcc.value } }); go('banking'); }
+        catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Save Rule');
+
+    const addBaBtn = h('button', { className: 'btn pill sm', on: { click: async () => {
+      msg.textContent = '';
+      await runBusy(addBaBtn, async () => {
+        try { await api('banking/accounts', { method: 'POST', body: { bank_name: bName.value, account_no: bNo.value, ifsc: bIfsc.value, account_id: bLedger.value } }); go('banking'); }
+        catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Add Bank Account');
+
+    set(el,
+      h('h2', {}, 'Bank Reconciliation'), msg,
+      h('div', { className: 'grid2' },
+        h('div', { className: 'card' },
+          h('h3', {}, 'Import Bank Statement (CSV or OFX)'),
+          b.bankAccounts.length ? h('div', { className: 'f' }, h('label', {}, 'Bank Account (for OFX)'), baSel) : null,
+          csvTxt, impBtn
+        ),
+        h('div', { className: 'card' },
+          h('h3', {}, 'Saved Matching Rules'),
+          h('div', { className: 'f' }, h('label', {}, 'Description Keyword'), kw),
+          h('div', { className: 'f' }, h('label', {}, 'Map to Account'), rAcc),
+          ruleBtn
+        )
+      ),
+      h('details', {}, h('summary', {}, `Bank Accounts (${b.bankAccounts.length})`),
+        b.bankAccounts.length ? table(['Bank', 'Ledger Account', 'Account No', 'IFSC'], b.bankAccounts.map(x => [x.bank_name, `${x.code} · ${x.account_name}`, x.account_no || '-', x.ifsc || '-'])) : null,
+        h('div', { className: 'row3', style: 'margin-top:12px' },
+          h('div', { className: 'f' }, h('label', {}, 'Bank Name'), bName),
+          h('div', { className: 'f' }, h('label', {}, 'Account No'), bNo),
+          h('div', { className: 'f' }, h('label', {}, 'IFSC Code'), bIfsc)
+        ),
+        h('div', { className: 'f' }, h('label', {}, 'Linked Ledger Account'), bLedger),
+        addBaBtn
+      ),
+      h('h2', {}, 'Statement Transactions'),
+      table(['Date', 'Description', 'Reference', 'Deposit', 'Withdrawal', 'Status', 'Reconcile'],
+        b.transactions.map(t => {
+          const rule = b.rules.find(r => t.description.toLowerCase().includes(r.keyword.toLowerCase()));
+          let act = t.matched_voucher_no || 'Matched';
+          if (t.status === 'Unmatched') {
+            const sel = h('select', { style: 'width:auto;min-width:160px' }, activeAccts.map(a => h('option', { value: a.id, selected: rule && rule.account_id === a.id }, a.code + ' · ' + a.name)));
+            const mBtn = h('button', { className: 'btn pill sm', on: { click: () => matchRow(t.id, sel.value, mBtn) } }, 'Post & Match');
+            act = h('div', { className: 'quick' }, sel, mBtn);
+          }
+          return [dmy(t.date), t.description, t.reference || '-', t.debit, t.credit, t.status, act];
+        }), [3, 4]),
+      h('h2', {}, 'Active Rules'),
+      table(['Keyword', 'Account'], b.rules.map(r => [r.keyword, `${r.code} · ${r.account_name}`]))
+    );
+  },
+
+  async compliance(el) {
+    const c = await api('compliance');
+    const msg = h('div', { className: 'err' });
+    const gIn = h('input', { placeholder: '33AAAAA0000A1Z5', maxLength: 15 }), gType = h('select', {}, ['regular', 'composition', 'qrmp'].map(x => h('option', { value: x }, x)));
+    const chNo = h('input', { placeholder: 'CPIN / Challan No' }), chType = h('select', {}, ['GST', 'TDS', 'PT', 'LWF'].map(x => h('option', { value: x }, x))), chDate = h('input', { value: todayDmy(), placeholder: 'DD-MM-YYYY' });
+    const chCash = h('input', { placeholder: 'Cash Paid (₹)', inputMode: 'decimal' }), chCr = h('input', { placeholder: 'ITC Utilised (₹)', inputMode: 'decimal' });
+    const gstrPeriod = h('input', { placeholder: 'Period YYYY-MM (optional)', style: 'width:200px' });
+
+    const gstrLink = h('a', { className: 'btn pill sm', href: '/api/compliance/gstr1-json', download: 'gstr1.json' }, 'Download GSTR-1 Portal JSON');
+    gstrPeriod.addEventListener('input', () => {
+      const p = gstrPeriod.value.trim();
+      gstrLink.href = /^\d{4}-\d{2}$/.test(p) ? `/api/compliance/gstr1-json?period=${p}` : '/api/compliance/gstr1-json';
+    });
+
+    const addGstinBtn = h('button', { className: 'btn pill', on: { click: async () => {
+      msg.textContent = '';
+      await runBusy(addGstinBtn, async () => {
+        try { await api('compliance/gstins', { method: 'POST', body: { gstin: gIn.value, reg_type: gType.value } }); go('compliance'); }
+        catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Add GSTIN');
+
+    const chBtn = h('button', { className: 'btn', on: { click: async () => {
+      msg.textContent = '';
+      const iso = toIso(chDate.value);
+      if (!iso) { msg.textContent = 'Enter challan date as DD-MM-YYYY.'; return; }
+      await runBusy(chBtn, async () => {
+        try { await api('compliance/challans', { method: 'POST', body: { tax_type: chType.value, challan_no: chNo.value, date: iso, cash_paid: chCash.value || 0, credit_utilised: chCr.value || 0 } }); go('compliance'); }
+        catch (e) { msg.textContent = e.message; }
+      });
+    } } }, 'Post Challan');
+
+    set(el,
+      h('h2', {}, 'India Compliance – GST, TDS & Tamil Nadu'), msg,
+      h('div', { className: 'grid' },
+        h('div', { className: 'card' }, h('div', { className: 'k' }, 'GSTR-3B Outward Tax'), h('div', { className: 'v' }, inr(c.gstr3b.outward.cgst + c.gstr3b.outward.sgst + c.gstr3b.outward.igst))),
+        h('div', { className: 'card' }, h('div', { className: 'k' }, 'Eligible ITC'), h('div', { className: 'v' }, inr(c.gstr3b.eligibleItc.cgst + c.gstr3b.eligibleItc.sgst + c.gstr3b.eligibleItc.igst))),
+        h('div', { className: 'card' }, h('div', { className: 'k' }, 'GSTR-3B Net Payable'), h('div', { className: 'v' }, inr(c.gstr3b.netPayable.cgst + c.gstr3b.netPayable.sgst + c.gstr3b.netPayable.igst))),
+        h('div', { className: 'card' }, h('div', { className: 'k' }, 'Registered GSTINs'), h('div', { className: 'v' }, c.gstins.length))
+      ),
+      h('div', { className: 'quick', style: 'margin:14px 0' }, gstrPeriod, gstrLink),
+      h('div', { className: 'grid2' },
+        h('div', { className: 'card' },
+          h('h3', {}, 'Add GSTIN Registration'),
+          h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'GSTIN'), gIn), h('div', { className: 'f' }, h('label', {}, 'Type'), gType)),
+          addGstinBtn
+        ),
+        h('div', { className: 'card' },
+          h('h3', {}, 'Record Tax Payment / Challan'),
+          h('div', { className: 'row3' }, h('div', { className: 'f' }, h('label', {}, 'Tax'), chType), h('div', { className: 'f' }, h('label', {}, 'Challan No'), chNo), h('div', { className: 'f' }, h('label', {}, 'Date'), chDate)),
+          h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Cash Paid (₹)'), chCash), h('div', { className: 'f' }, h('label', {}, 'ITC Utilised (₹)'), chCr)),
+          chBtn
+        )
+      ),
+      c.gstins.length ? h('div', {}, h('h2', {}, 'Registered GSTINs'), table(['GSTIN', 'State', 'Type', 'Primary'], c.gstins.map(g => [g.gstin, g.state_code, g.reg_type, g.is_primary ? 'Yes' : 'No']))) : null,
+      h('h2', {}, 'Compliance Calendar (GST, TDS & Tamil Nadu)'),
+      table(['Title', 'Category', 'Due Date', 'Period', 'Status', 'Action'],
+        c.calendar.map(item => [item.title, item.category, dmy(item.due_date), item.period, item.status,
+          item.status !== 'Filed' ? h('button', { className: 'btn pill sm', on: { click: async () => { try { await api('compliance/calendar/' + item.id, { method: 'POST', body: { status: 'Filed' } }); go('compliance'); } catch (e) { msg.textContent = e.message; } } } }, 'Mark Filed') : 'Filed'
+        ])),
+      h('h2', {}, 'GSTR-1 Working Paper (Sales & Credit Notes)'),
+      table(['Voucher', 'Type', 'Date', 'Party', 'Party GSTIN', 'POS', 'Taxable', 'CGST', 'SGST', 'IGST'],
+        c.gstr1.map(s => [s.no, s.type, dmy(s.date), s.party, s.party_gstin || 'B2C', s.place_of_supply || '33', s.taxable_value, s.cgst, s.sgst, s.igst]), [6, 7, 8, 9]),
+      h('h2', {}, 'TDS Sections'),
+      table(['Section', 'Description', 'Rate', 'Threshold'], c.tdsSections.map(s => [s.section, s.description, (s.rate_bps / 100) + '%', s.threshold]), [3]),
+      c.tdsEntries.length ? h('div', {}, h('h2', {}, 'TDS Deductions'), table(['Date', 'Section', 'Party', 'Gross', 'TDS', 'Status', 'Challan'], c.tdsEntries.map(e => [dmy(e.date), e.section, e.party_name, e.gross_amount, e.tds_amount, e.status, e.challan_no || '-']), [3, 4])) : null,
+      c.challans.length ? h('div', {}, h('h2', {}, 'Recorded Tax Challans'), table(['Date', 'Type', 'Challan No', 'Cash Paid', 'ITC Utilised'], c.challans.map(x => [dmy(x.date), x.tax_type, x.challan_no, x.cash_paid, x.credit_utilised]), [3, 4])) : null,
+      h('h2', {}, 'GSTR-2B Reconciliation'),
+      table(['Supplier GSTIN', 'Invoice No', 'Date', 'Taxable', 'Tax', 'Status'], c.gstr2bMatches.map(m => [m.supplier_gstin, m.invoice_no, dmy(m.invoice_date), m.taxable_value, m.tax_amount, m.match_status]), [3, 4])
+    );
+  },
+
+  async reports(el) {
+    const names = [
+      ['trial-balance', 'Trial Balance'], ['profit-loss', 'Profit and Loss'], ['balance-sheet', 'Balance Sheet'],
+      ['cash-flow', 'Cash Flow'], ['day-book', 'Day Book'], ['ledger', 'General Ledger'],
+      ['receivables-ageing', 'Receivables Ageing'], ['payables-ageing', 'Payables Ageing'], ['tax-report', 'Tax Report']
+    ];
+    const accts = await api('accounts').catch(() => []);
+    const which = h('select', {}, names.map(n => h('option', { value: n[0], selected: n[0] === (arg || 'trial-balance') }, n[1])));
+    const acc = h('select', {}, accts.map(a => h('option', { value: a.id }, a.code + ' · ' + a.name)));
+    const fromD = h('input', { placeholder: 'From DD-MM-YYYY', style: 'width:150px' });
+    const toD = h('input', { placeholder: 'To DD-MM-YYYY', style: 'width:150px' });
+    const out = h('div'), msg = h('div', { className: 'err' });
+
+    const qs = () => {
+      const p = new URLSearchParams();
+      if (which.value === 'ledger' && acc.value) p.set('account', acc.value);
+      const fv = fromD.value.trim(), tv = toD.value.trim();
+      if (fv) {
+        const f = toIso(fv);
+        if (!f) throw new Error('Enter From date as DD-MM-YYYY.');
+        p.set('from', f);
+      }
+      if (tv) {
+        const t = toIso(tv);
+        if (!t) throw new Error('Enter To date as DD-MM-YYYY.');
+        p.set('to', t);
+      }
+      if (p.has('from') && p.has('to') && p.get('from') > p.get('to')) {
+        throw new Error('From date cannot be later than To date.');
+      }
+      return p.toString() ? '?' + p.toString() : '';
+    };
+
+    const load = async () => {
+      msg.textContent = '';
+      acc.style.display = which.value === 'ledger' && accts.length ? '' : 'none';
+      try {
+        const qStr = qs();
+        const r = await api('reports/' + which.value + qStr);
+        const sep = qStr ? '&' : '?';
+        set(out,
+          h('div', { className: 'quick', style: 'justify-content:space-between;margin:12px 0' },
+            h('h2', { style: 'margin:0' }, r.title),
+            h('div', { className: 'quick' },
+              h('a', { className: 'btn pill sm', href: `/api/exports/report/${which.value}${qStr}${sep}format=csv` }, 'Export CSV'),
+              h('a', { className: 'btn pill sm', href: `/api/exports/report/${which.value}${qStr}${sep}format=excel` }, 'Export Excel'),
+              h('a', { className: 'btn pill sm', href: `/api/exports/report/${which.value}${qStr}${sep}format=pdf` }, 'Export PDF')
+            )
+          ),
+          table(r.cols, r.rows, r.money, r.foot)
+        );
+      } catch (e) { set(out); msg.textContent = e.message; }
+    };
+
+    which.addEventListener('change', load);
+    acc.addEventListener('change', load);
+    set(el, h('h2', {}, 'Financial & Statutory Reports'),
+      h('div', { className: 'quick' }, which, acc, fromD, toD, h('button', { className: 'btn pill sm', on: { click: load } }, 'Apply Filter')),
+      msg, out);
+    load();
+  },
+
+  async daily(el) {
+    const r = await api('reports/daily-summary');
+    set(el,
+      h('div', { className: 'quick', style: 'justify-content:space-between' },
+        h('h2', { style: 'margin:0' }, r.title),
+        h('div', { className: 'quick' },
+          h('a', { className: 'btn pill sm', href: '/api/exports/report/daily-summary?format=csv' }, 'Export CSV'),
+          h('a', { className: 'btn pill sm', href: '/api/exports/report/daily-summary?format=excel' }, 'Export Excel')
+        )
+      ),
+      h('div', { style: 'margin-top:12px' }, table(r.cols, r.rows, r.money, r.foot))
+    );
+  },
+
+  async imports(el) {
+    const [batches, gs] = await Promise.all([api('imports'), api('imports/google-sheets-status').catch(() => ({ configured: false, message: 'Unavailable' }))]);
+    const msg = h('div', { className: 'err' }), prevBox = h('div'), expBox = h('div');
+    const dtype = h('select', {}, [
+      ['journal_entries', 'Journal Entries (CSV)'], ['chart_of_accounts', 'Chart of Accounts (CSV)'],
+      ['opening_balances', 'Opening Balances (CSV)'], ['customers', 'Customers (CSV)'],
+      ['vendors', 'Vendors (CSV)'], ['expenses', 'Expenses (CSV)'],
+      ['bank_statements', 'Bank Statements (CSV)'], ['tally', 'Tally Export (XML)'], ['gstr2b', 'GSTR-2B (CSV)']
+    ].map(x => h('option', { value: x[0] }, x[1])));
+    const fname = h('input', { placeholder: 'Filename label (e.g. march-journals.csv)' });
+    const raw = h('textarea', { placeholder: 'Paste CSV or Tally XML data here, or choose a file below…' });
+    const fileInp = h('input', { type: 'file', accept: '.csv,.xml,.txt,.json' });
+    fileInp.addEventListener('change', async () => {
+      msg.textContent = '';
+      const f = fileInp.files[0];
+      if (!f) return;
+      if (/\.(xlsx|xls)$/i.test(f.name)) {
+        msg.textContent = 'Save Excel workbooks (.xlsx/.xls) as CSV (.csv) before uploading.';
+        fileInp.value = '';
+        return;
+      }
+      if (f.size > 1.5 * 1024 * 1024) {
+        msg.textContent = 'File is too large (max 1.5 MB text import). Split into smaller batches.';
+        fileInp.value = '';
+        return;
+      }
+      fname.value = f.name;
+      raw.value = await f.text();
+    });
+
+    const payload = () => dtype.value === 'tally' ? { data_type: dtype.value, filename: fname.value || 'import.xml', xml: raw.value } : { data_type: dtype.value, filename: fname.value || 'import.csv', csv: raw.value };
+
+    const commitBtn = h('button', { className: 'btn', on: { click: async () => {
+      msg.textContent = '';
+      await runBusy(commitBtn, async () => {
+        try { await api('imports/commit', { method: 'POST', body: payload() }); go('imports'); }
+        catch (e) { msg.textContent = e.message; }
+      });
+    } } }, '4. Confirm Import');
+
+    set(el,
+      h('h2', {}, 'Data Imports & Exports'),
+      h('div', { className: 'card', style: 'margin-bottom:14px' },
+        h('div', { className: 'k' }, 'Google Sheets Picker'),
+        h('div', { className: 'muted', style: 'margin-top:4px' }, gs.message)
+      ),
+      h('div', { className: 'card' },
+        h('h3', {}, 'Guided Import Wizard'),
+        h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, '1. Data Type'), dtype), h('div', { className: 'f' }, h('label', {}, '2. Choose File (.csv / .xml)'), fileInp)),
+        h('div', { className: 'f' }, h('label', {}, 'Filename'), fname),
+        h('div', { className: 'f' }, h('label', {}, 'Data Content (values only)'), raw),
+        msg,
+        h('div', { className: 'quick' },
+          h('button', { className: 'btn pill', on: { click: async () => {
+            msg.textContent = '';
+            try {
+              const p = await api('imports/preview', { method: 'POST', body: payload() });
+              set(prevBox, h('div', { className: 'card', style: 'margin-top:12px' },
+                h('h3', {}, `Preview: ${p.valid_count}/${p.total} valid · ${p.errors.length} error(s)`),
+                p.duplicate ? h('div', { className: 'alert' }, 'Duplicate file detected: re-uploading will not post duplicates.') : null,
+                p.errors.length ? table(['Row', 'Validation Error'], p.errors.map(e => [e.row, e.error])) : h('div', { className: 'okmsg' }, 'All rows validated cleanly and are ready to import.')
+              ));
+            } catch (e) { msg.textContent = e.message; }
+          } } }, '3. Preview & Validate'),
+          commitBtn
+        ),
+        prevBox
+      ),
+      me.perms.includes('export') ? h('div', { className: 'card', style: 'margin-top:16px' },
+        h('h3', {}, 'Full Books Export (Signed Expiring Link)'),
+        h('button', { className: 'btn pill sm', on: { click: async () => {
+          msg.textContent = '';
+          try {
+            const j = await api('exports/full-books', { method: 'POST', body: {} });
+            set(expBox, h('div', { style: 'margin-top:8px' }, h('a', { className: 'btn sm', href: j.downloadUrl }, 'Download Full Workbook (' + j.filename + ')')));
+          } catch (e) { msg.textContent = e.message; }
+        } } }, 'Generate Full Books Workbook'),
+        expBox
+      ) : null,
+      h('h2', {}, 'Import History'),
+      table(['ID', 'Type', 'File', 'Rows', 'Status', 'Created', 'Action'],
+        batches.map(b => [b.id, b.data_type, b.filename, b.row_count, b.status, b.created.slice(0, 16).replace('T', ' '),
+          b.status === 'Completed' ? h('button', { className: 'btn pill sm', on: { click: async () => { try { await api(`imports/${b.id}/undo`, { method: 'POST', body: {} }); go('imports'); } catch (e) { msg.textContent = e.message; } } } }, 'Undo Import') : 'Undone'
+        ]))
+    );
+  },
+
+  async users(el) {
+    const [u, invs] = await Promise.all([api('users'), api('invitations')]);
+    const msg = h('div', { className: 'err' });
+    const f = {
+      name: h('input'), email: h('input', { type: 'email' }), password: h('input', { type: 'password' }),
+      role: h('select', {}, ['admin', 'bookkeeper', 'ca', 'viewer'].filter(r => r !== 'admin' || me.role === 'owner').map(r => h('option', { value: r }, r === 'ca' ? 'Accountant or CA' : r)))
+    };
+
+    const invNotice = lastInvite ? h('div', { className: 'card', style: 'border-color:var(--ok);margin:12px 0' },
+      h('h3', {}, `Invitation created for ${lastInvite.email} (${lastInvite.role})`),
+      h('div', { className: 'muted' }, 'Share this one-time acceptance link (shown once, expires in 7 days):'),
+      h('input', { value: location.origin + lastInvite.acceptUrl, readOnly: true, style: 'margin-top:8px' }),
+      h('div', { className: 'quick', style: 'margin-top:8px' },
+        h('button', { className: 'btn pill sm', on: { click: () => { lastInvite = null; go('users'); } } }, 'Dismiss')
+      )
+    ) : null;
+
+    const userRows = u.map(x => {
+      const canModify = x.role !== 'owner' && (me.role === 'owner' || x.role !== 'admin') && x.id !== me.id;
+      const roleCtrl = canModify
+        ? h('select', {
+            style: 'width:auto',
+            on: { change: async e => { try { await api(`users/${x.id}/role`, { method: 'POST', body: { role: e.target.value } }); go('users'); } catch (err) { msg.textContent = err.message; } } }
+          }, ['admin', 'bookkeeper', 'ca', 'viewer'].filter(r => r !== 'admin' || me.role === 'owner').map(r => h('option', { value: r, selected: x.role === r }, r)))
+        : x.role;
+      const actBtn = canModify
+        ? h('button', { className: 'btn pill sm', on: { click: async () => { try { await api(`users/${x.id}/status`, { method: 'POST', body: { active: !x.active } }); go('users'); } catch (e) { msg.textContent = e.message; } } } }, x.active ? 'Deactivate' : 'Activate')
+        : (x.active ? 'Active' : 'Inactive');
+      return [x.name, x.email, roleCtrl, x.mfa_enabled ? 'Enabled' : 'Off', actBtn];
+    });
+
+    set(el,
+      h('h2', {}, 'Team Members & Role Access'), msg, invNotice,
+      table(['Name', 'Email', 'Role', 'MFA', 'Status / Action'], userRows),
+      h('h2', {}, 'Add Team Member'),
+      h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Name'), f.name), h('div', { className: 'f' }, h('label', {}, 'Email'), f.email)),
+      h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Initial password'), f.password), h('div', { className: 'f' }, h('label', {}, 'Role'), f.role)),
+      h('div', { className: 'quick' },
+        h('button', { className: 'btn', on: { click: async () => { msg.textContent = ''; try { await api('users', { method: 'POST', body: { name: f.name.value, email: f.email.value, password: f.password.value, role: f.role.value } }); lastInvite = null; go('users'); } catch (e) { msg.textContent = e.message; } } } }, 'Create User'),
+        h('button', { className: 'btn pill', on: { click: async () => { msg.textContent = ''; try { const res = await api('invitations', { method: 'POST', body: { name: f.name.value, email: f.email.value, role: f.role.value } }); lastInvite = res; go('users'); } catch (e) { msg.textContent = e.message; } } } }, 'Send Invitation')
+      ),
+      invs.length ? h('div', {}, h('h2', {}, 'Invitations'), table(['Name', 'Email', 'Role', 'Status'], invs.map(i => [i.name, i.email, i.role, i.status]))) : null
+    );
+  },
+
+  async settings(el) {
+    const s = await api('settings');
+    const msg = h('div', { className: 'err' }), okMsg = h('div', { className: 'okmsg' }), mfaBox = h('div');
+    const d = h('input', { value: dmy(s.lock_date || ''), placeholder: 'DD-MM-YYYY' });
+    const bName = h('input', { value: s.name || '' }), bGstin = h('input', { value: s.gstin || '', maxLength: 15 }), bPan = h('input', { value: s.pan || '', maxLength: 10 }), bTan = h('input', { value: s.tan || '', maxLength: 10 });
+    const bBasis = h('select', {}, ['Accrual', 'Cash'].map(x => h('option', { value: x, selected: s.basis === x }, x)));
+    const bPt = h('input', { type: 'checkbox', checked: Boolean(s.pt_applicable), style: 'width:auto' });
+    const bLwf = h('input', { type: 'checkbox', checked: Boolean(s.lwf_applicable), style: 'width:auto' });
+    const bWeekly = h('input', { type: 'checkbox', checked: Boolean(s.weekly_summary_email), style: 'width:auto' });
+
+    const pLabel = h('input', { placeholder: 'e.g. 2027-28' });
+    const pStart = h('input', { placeholder: 'Start DD-MM-YYYY' });
+    const pEnd = h('input', { placeholder: 'End DD-MM-YYYY' });
+
+    const out = [
+      h('h2', {}, 'Business Profile'),
+      h('div', { className: 'grid' }, [
+        ['Name', s.name], ['GSTIN', s.gstin || 'Not provided'], ['PAN', s.pan || 'Not provided'],
+        ['TAN', s.tan || 'Not provided'], ['Template', s.template], ['Accounting basis', s.basis]
+      ].map(x => h('div', { className: 'card' }, h('div', { className: 'k' }, x[0]), h('div', { className: 'v', style: 'font-size:17px' }, x[1]))))
+    ];
+
+    if (me.perms.includes('settings')) {
+      out.push(
+        h('h2', {}, 'Update Business Settings'),
+        h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Business Name'), bName), h('div', { className: 'f' }, h('label', {}, 'Primary GSTIN'), bGstin)),
+        h('div', { className: 'row3' }, h('div', { className: 'f' }, h('label', {}, 'PAN'), bPan), h('div', { className: 'f' }, h('label', {}, 'TAN'), bTan), h('div', { className: 'f' }, h('label', {}, 'Basis'), bBasis)),
+        h('div', { className: 'quick', style: 'margin-bottom:12px' },
+          h('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:400' }, bPt, 'Tamil Nadu Professional Tax'),
+          h('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:400' }, bLwf, 'TN Labour Welfare Fund'),
+          h('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:400' }, bWeekly, 'Weekly summary email preference')
+        ),
+        h('button', { className: 'btn pill', on: { click: async () => {
+          msg.textContent = ''; okMsg.textContent = '';
+          try {
+            await api('settings', { method: 'POST', body: {
+              name: bName.value, gstin: bGstin.value, pan: bPan.value, tan: bTan.value,
+              basis: bBasis.value, pt_applicable: bPt.checked, lwf_applicable: bLwf.checked, weekly_summary_email: bWeekly.checked
+            } });
+            me = await api('me');
+            go('settings');
+          } catch (e) { msg.textContent = e.message; }
+        } } }, 'Save Business Settings')
+      );
+    }
+
+    const curPw = h('input', { type: 'password', placeholder: 'Current password (to rotate/disable)' });
+    const disCode = h('input', { placeholder: 'Current 6-digit MFA code', maxLength: 6, inputMode: 'numeric', style: 'width:200px' });
+
+    out.push(
+      h('h2', {}, 'Lock Accounting Period'),
+      h('p', { className: 'muted' }, 'No transactions can be posted on or before the lock date or inside a locked fiscal period.'),
+      h('div', { className: 'quick' }, h('div', { style: 'width:200px' }, d),
+        h('button', { className: 'btn', on: { click: async () => { msg.textContent = ''; const iso = toIso(d.value); if (!iso) { msg.textContent = 'Enter the date as DD-MM-YYYY.'; return; } try { await api('lock', { method: 'POST', body: { date: iso } }); go('settings'); } catch (e) { msg.textContent = e.message; } } } }, 'Save Lock Date')),
+      msg, okMsg,
+      h('h2', {}, 'Fiscal Periods'),
+      table(['Label', 'Start', 'End', 'Status', 'Action'], (s.periods || []).map(p => [
+        p.label, dmy(p.start_date), dmy(p.end_date), p.locked ? 'Locked' : 'Open',
+        h('button', { className: 'btn pill sm', on: { click: async () => { try { await api(`periods/${p.id}/lock`, { method: 'POST', body: { locked: !p.locked } }); go('settings'); } catch (e) { msg.textContent = e.message; } } } }, p.locked ? 'Unlock' : 'Lock Period')
+      ])),
+      h('details', {}, h('summary', {}, 'Add Fiscal Period'),
+        h('div', { className: 'row3', style: 'margin-top:10px' },
+          h('div', { className: 'f' }, h('label', {}, 'Label'), pLabel),
+          h('div', { className: 'f' }, h('label', {}, 'Start Date'), pStart),
+          h('div', { className: 'f' }, h('label', {}, 'End Date'), pEnd)
+        ),
+        h('button', { className: 'btn pill sm', on: { click: async () => {
+          msg.textContent = '';
+          const sIso = toIso(pStart.value), eIso = toIso(pEnd.value);
+          if (!sIso || !eIso) { msg.textContent = 'Enter start and end dates as DD-MM-YYYY.'; return; }
+          try { await api('periods', { method: 'POST', body: { label: pLabel.value, start_date: sIso, end_date: eIso } }); go('settings'); }
+          catch (e) { msg.textContent = e.message; }
+        } } }, 'Create Period')
+      ),
+      h('h2', {}, 'Authenticator App MFA'),
+      h('div', { className: 'card' },
+        h('p', { className: 'muted', style: 'margin-top:0' }, me.mfa_enabled ? 'Authenticator MFA is active on your account.' : 'Secure your sign-in with an authenticator app (TOTP).'),
+        me.mfa_enabled ? h('div', { className: 'row', style: 'margin-bottom:10px' },
+          h('div', { className: 'f' }, h('label', {}, 'Current Password'), curPw),
+          h('div', { className: 'f' }, h('label', {}, 'Current Authenticator Code'), disCode)
+        ) : null,
+        h('div', { className: 'quick' },
+          h('button', { className: 'btn pill sm', on: { click: async () => {
+            msg.textContent = '';
+            try {
+              const st = await api('auth/mfa/setup', { method: 'POST', body: me.mfa_enabled ? { current_password: curPw.value, current_code: disCode.value } : {} });
+              const code = h('input', { placeholder: 'Enter 6-digit code from app', maxLength: 6, inputMode: 'numeric', style: 'width:220px' });
+              set(mfaBox, h('div', { style: 'margin-top:10px' },
+                h('div', { className: 'muted' }, 'Secret key: ', h('strong', {}, st.secret)),
+                h('div', { className: 'quick', style: 'margin-top:8px' }, code, h('button', { className: 'btn sm', on: { click: async () => {
+                  msg.textContent = '';
+                  try { await api('auth/mfa/verify', { method: 'POST', body: { code: code.value } }); me = await api('me'); go('settings'); }
+                  catch (e) { msg.textContent = e.message; }
+                } } }, 'Verify & Enable'))
+              ));
+            } catch (e) { msg.textContent = e.message; }
+          } } }, me.mfa_enabled ? 'Rotate MFA Secret' : 'Setup Authenticator MFA'),
+          me.mfa_enabled ? h('button', { className: 'btn danger sm', on: { click: async () => {
+            msg.textContent = '';
+            try { await api('auth/mfa/disable', { method: 'POST', body: { password: curPw.value, code: disCode.value } }); me = await api('me'); go('settings'); }
+            catch (e) { msg.textContent = e.message; }
+          } } }, 'Disable MFA') : null
+        ),
+        mfaBox
+      )
+    );
+    set(el, ...out);
+  },
+
+  async billing(el) {
+    const b = await api('billing');
+    const msg = h('div', { className: 'err' });
+    set(el,
+      h('h2', {}, 'Subscription & Billing (Owner Only)'),
+      h('div', { className: 'card', style: 'margin-bottom:16px' },
+        h('div', { className: 'k' }, 'Gateway Status'),
+        h('div', { style: 'margin-top:6px' }, b.message),
+        h('div', { className: 'muted', style: 'margin-top:6px' }, `Current Plan: ${b.subscription?.plan_code || 'starter'} · Status: ${b.subscription?.status || 'trial'} · Provider: ${b.subscription?.provider || 'razorpay'}`)
+      ),
+      msg,
+      h('div', { className: 'grid' }, (b.plans || []).map(p => h('div', { className: 'card' },
+        h('h3', {}, p.name),
+        h('div', { className: 'v' }, inr(p.price_inr) + '/mo'),
+        h('div', { className: 'muted', style: 'margin:6px 0' }, `Up to ${p.max_users} users (CA seat free)`),
+        h('ul', { style: 'padding-left:18px;font-size:13px;color:var(--muted)' }, p.features.map(f => h('li', {}, f))),
+        h('button', { className: 'btn pill sm', style: 'margin-top:10px', on: { click: async () => {
+          msg.textContent = '';
+          try { await api('billing/plan', { method: 'POST', body: { plan_code: p.code } }); me = await api('me'); go('billing'); }
+          catch (e) { msg.textContent = e.message; }
+        } } }, b.subscription?.plan_code === p.code ? 'Current Plan' : 'Select Plan')
+      )))
+    );
+  },
+
+  async audit(el) {
+    const a = await api('audit');
+    set(el, h('h2', {}, 'Immutable Audit Activity'),
+      table(['Time', 'User', 'Action', 'Detail'], a.map(x => [x.ts.slice(0, 16).replace('T', ' '), x.actor || 'System', x.action, x.detail])));
+  },
+
+  async tenants(el) {
+    const [t, plans] = await Promise.all([api('platform/tenants'), api('platform/plans')]);
+    const msg = h('div', { className: 'err' });
+    const pCode = h('input', { placeholder: 'code' }), pName = h('input', { placeholder: 'Plan name' }), pPrice = h('input', { placeholder: 'Price (INR)' }), pMax = h('input', { placeholder: 'Max users', value: '10' });
+    set(el,
+      h('h2', {}, 'Tenants (Platform Oversight — Books Isolated)'),
+      table(['Business', 'Template', 'State', 'Plan', 'Users', 'Created'], t.map(x => [x.name, x.template, x.state_code || '33', x.plan || 'starter', x.users, x.created.slice(0, 10)])),
+      h('h2', {}, 'Plans & Subscriptions'),
+      table(['Code', 'Name', 'Price', 'Max Users'], plans.map(p => [p.code, p.name, p.price_inr, p.max_users]), [2]),
+      h('div', { className: 'card', style: 'margin-top:14px' },
+        h('h3', {}, 'Add or Update Plan'),
+        h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Code'), pCode), h('div', { className: 'f' }, h('label', {}, 'Name'), pName)),
+        h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Monthly Price (₹)'), pPrice), h('div', { className: 'f' }, h('label', {}, 'Max Users'), pMax)),
+        msg,
+        h('button', { className: 'btn', on: { click: async () => { try { await api('platform/plans', { method: 'POST', body: { code: pCode.value, name: pName.value, price_inr: pPrice.value, max_users: pMax.value } }); go('tenants'); } catch (e) { msg.textContent = e.message; } } } }, 'Save Plan')
+      )
+    );
+  },
+
+  async templates(el) {
+    const [t, pSettings, pAudit] = await Promise.all([api('platform/templates'), api('platform/settings'), api('platform/audit')]);
+    const msg = h('div', { className: 'err' }), n = h('input'), d = h('input');
+    const sk = h('input', { placeholder: 'Setting key' }), sv = h('input', { placeholder: 'Setting value' });
+    set(el,
+      h('h2', {}, 'Industry Templates (18 COA Templates)'),
+      table(['Template', 'Typical Accounts', 'Specialist Accts', 'Version'], t.map(x => [x.name, x.description, x.account_count || 0, x.version])),
+      h('h2', {}, 'Add or Update a Template'),
+      h('div', { className: 'row' }, h('div', { className: 'f' }, h('label', {}, 'Name'), n), h('div', { className: 'f' }, h('label', {}, 'Description'), d)), msg,
+      h('button', { className: 'btn', on: { click: async () => { try { await api('platform/templates', { method: 'POST', body: { name: n.value, description: d.value } }); go('templates'); } catch (e) { msg.textContent = e.message; } } } }, 'Save Template'),
+      h('h2', {}, 'Platform Environment Settings'),
+      table(['Key', 'Value'], pSettings.map(s => [s.key, s.value])),
+      h('div', { className: 'row', style: 'margin-top:12px' }, sk, sv),
+      h('button', { className: 'btn pill sm', style: 'margin-top:8px', on: { click: async () => { try { await api('platform/settings', { method: 'POST', body: { key: sk.value, value: sv.value } }); go('templates'); } catch (e) { msg.textContent = e.message; } } } }, 'Update Setting'),
+      h('h2', {}, 'Platform Audit Log'),
+      table(['Time', 'Actor', 'Action', 'Detail'], pAudit.map(a => [a.ts.slice(0, 16).replace('T', ' '), a.actor || 'System', a.action, a.detail]))
+    );
+  }
+};
+boot();
+</script>
+</body>
+</html>

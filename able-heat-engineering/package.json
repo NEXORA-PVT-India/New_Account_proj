@@ -1,0 +1,10 @@
+{
+  "name": "able-heat-engineering",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/api.test.js && node test/site.test.js"
+  },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}
