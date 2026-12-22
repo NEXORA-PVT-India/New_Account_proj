@@ -139,115 +139,20 @@ const verifyCsrf = req => {
   if (req.headers['x-requested-with']) return;
   throw new E(403, 'Missing request verification header.');
 };
+const UNVERIFIED_EMAIL_MSG = 'Your email address is not verified. Please verify your email before continuing.';
 const authUser = req => {
   const t = extractToken(req);
   if (!t) return null;
   const s = one('SELECT * FROM sessions WHERE token=?', sha(t));
   if (!s || s.expires < Date.now()) return null;
-  return one('SELECT * FROM users WHERE id=? AND active=1', s.user_id) || null;
+  const u = one('SELECT * FROM users WHERE id=? AND active=1', s.user_id) || null;
+  if (u && u.firebase_uid && !u.email_verified) throw new E(403, UNVERIFIED_EMAIL_MSG);
+  return u;
 };
 
 if (process.env.PLATFORM_ADMIN_EMAIL && process.env.PLATFORM_ADMIN_PASSWORD && !one('SELECT 1 x FROM users WHERE role=?', 'platform')) {
   run('INSERT INTO users(tenant_id,email,name,role,pw) VALUES(NULL,?,?,?,?)',
     process.env.PLATFORM_ADMIN_EMAIL.toLowerCase(), 'Platform Admin', 'platform', hash(process.env.PLATFORM_ADMIN_PASSWORD));
-}
-
-/* ---------- Firebase Authentication config & ID token verification ---------- */
-const FIREBASE_CFG_PATH = path.join(__dirname, 'firebase-applet-config.json');
-function loadFirebaseConfig() {
-  try {
-    const raw = JSON.parse(fs.readFileSync(FIREBASE_CFG_PATH, 'utf8'));
-    if (!raw || !raw.projectId || raw.projectId === 'remixed-project-id' || !raw.apiKey) return null;
-    return {
-      projectId: String(raw.projectId),
-      appId: String(raw.appId || ''),
-      apiKey: String(raw.apiKey),
-      authDomain: String(raw.authDomain || `${raw.projectId}.firebaseapp.com`),
-      storageBucket: String(raw.storageBucket || ''),
-      messagingSenderId: String(raw.messagingSenderId || ''),
-      measurementId: String(raw.measurementId || ''),
-      firestoreDatabaseId: String(raw.firestoreDatabaseId || '')
-    };
-  } catch {
-    return null;
-  }
-}
-const FIREBASE_CFG = loadFirebaseConfig();
-const FIREBASE_CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
-let fbCertCache = { certs: {}, expiresAt: 0 };
-
-function b64urlDecode(seg) {
-  const s = String(seg || '').replace(/-/g, '+').replace(/_/g, '/');
-  const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
-  return Buffer.from(s + pad, 'base64');
-}
-async function getFirebaseCerts() {
-  if (Date.now() < fbCertCache.expiresAt && Object.keys(fbCertCache.certs).length) return fbCertCache.certs;
-  const resp = await fetch(FIREBASE_CERTS_URL, { signal: AbortSignal.timeout(8000) });
-  if (!resp.ok) throw new E(503, 'Unable to reach Firebase verification keys. Please try again.');
-  const certs = await resp.json();
-  const cc = resp.headers.get('cache-control') || '';
-  const m = /max-age=(\d+)/i.exec(cc);
-  const maxAgeMs = Math.max(60, Math.min(21600, m ? parseInt(m[1], 10) : 3600)) * 1000;
-  fbCertCache = { certs, expiresAt: Date.now() + maxAgeMs };
-  return certs;
-}
-async function verifyFirebaseIdToken(idToken) {
-  if (!FIREBASE_CFG) throw new E(503, 'Firebase Authentication is not configured.');
-  const tok = String(idToken || '').trim();
-  const parts = tok.split('.');
-  if (parts.length !== 3) throw new E(401, 'Invalid Firebase authentication token.');
-  let header, payload;
-  try {
-    header = JSON.parse(b64urlDecode(parts[0]).toString('utf8'));
-    payload = JSON.parse(b64urlDecode(parts[1]).toString('utf8'));
-  } catch {
-    throw new E(401, 'Malformed Firebase authentication token.');
-  }
-  if (!header || header.alg !== 'RS256' || typeof header.kid !== 'string') {
-    throw new E(401, 'Unsupported Firebase token algorithm.');
-  }
-
-  let certPem = null;
-  if (process.env.NODE_ENV === 'test' && process.env.FIREBASE_TEST_PUBLIC_KEY) {
-    certPem = process.env.FIREBASE_TEST_PUBLIC_KEY;
-  } else {
-    const certs = await getFirebaseCerts();
-    certPem = certs[header.kid] || null;
-  }
-  if (!certPem) throw new E(401, 'Unknown Firebase signing key.');
-
-  const verifier = crypto.createVerify('RSA-SHA256');
-  verifier.update(`${parts[0]}.${parts[1]}`);
-  verifier.end();
-  let sigOk = false;
-  try {
-    sigOk = verifier.verify(certPem, b64urlDecode(parts[2]));
-  } catch {
-    sigOk = false;
-  }
-  if (!sigOk) throw new E(401, 'Invalid Firebase token signature.');
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  const projectId = FIREBASE_CFG.projectId;
-  if (payload.aud !== projectId) throw new E(401, 'Firebase token audience mismatch.');
-  if (payload.iss !== `https://securetoken.google.com/${projectId}`) throw new E(401, 'Firebase token issuer mismatch.');
-  if (typeof payload.sub !== 'string' || !payload.sub || payload.sub.length > 128) throw new E(401, 'Invalid Firebase user ID.');
-  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) throw new E(401, 'Firebase session expired. Please sign in again.');
-  if (typeof payload.iat !== 'number' || payload.iat > nowSec + 300) throw new E(401, 'Invalid Firebase token issue time.');
-  if (payload.auth_time !== undefined && (typeof payload.auth_time !== 'number' || payload.auth_time > nowSec + 300)) {
-    throw new E(401, 'Invalid Firebase authentication time.');
-  }
-  const email = String(payload.email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new E(401, 'Firebase account must include a valid email address.');
-  if (payload.email_verified !== true) throw new E(403, 'Your Firebase email address must be verified before signing in.');
-
-  return {
-    uid: payload.sub,
-    email,
-    name: String(payload.name || '').trim().slice(0, 120),
-    provider: String(payload.firebase?.sign_in_provider || 'firebase')
-  };
 }
 
 function nextMonthIso(iso) {
@@ -300,14 +205,26 @@ function parseSender(raw, fallback) {
   if (m) return { name: m[1].trim().replace(/^"|"$/g, '') || 'ABLE Heat Engineering', email: m[2].trim(), full: src };
   return { name: 'ABLE Heat Engineering', email: src, full: src };
 }
-const cleanEnv = v => String(v || '').trim().replace(/^["']|["']$/g, '').trim();
+const cleanEnv = v => String(v || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().replace(/^["']|["']$/g, '').trim();
+function cleanApiKey(v, envName) {
+  let s = cleanEnv(v);
+  if (envName && s.toUpperCase().startsWith(envName + '=')) {
+    s = cleanEnv(s.slice(envName.length + 1));
+  }
+  if (/^bearer\s+/i.test(s)) s = s.replace(/^bearer\s+/i, '').trim();
+  return s;
+}
+function isInvalidKeyError(status, rawDetail) {
+  return status === 401 || /invalid.*api.?key|api.?key.*invalid|key not found|authorization grant.*invalid|unauthorized/i.test(String(rawDetail || ''));
+}
 function explainEmailError(provider, status, rawDetail) {
   const detail = String(rawDetail || '');
   if (/only send testing emails|verify a domain/i.test(detail)) {
     return `${provider} is in testing mode and can only send to your verified account email. Verify a domain in ${provider} and set EMAIL_FROM to an address on that domain.`;
   }
-  if (status === 401 || /invalid.*api.?key|unauthorized|permission|api key/i.test(detail)) {
-    return `${provider} rejected the API key. Check that the API key in Secrets is valid and active.`;
+  if (isInvalidKeyError(status, detail)) {
+    const hints = { Resend: ' (starts with "re_")', Brevo: ' (starts with "xkeysib-")', SendGrid: ' (starts with "SG.")' };
+    return `${provider} rejected the API key. Update the API key in your app Secrets with an active key${hints[provider] || ''}.`;
   }
   if (/from.*field|invalid.*from|sender.*not.*verified|verified.*sender|domain.*not.*verified/i.test(detail)) {
     return `EMAIL_FROM is invalid or not verified with ${provider}. Use a verified sender address like "ABLE Heat Engineering <noreply@yourdomain.com>".`;
@@ -315,10 +232,21 @@ function explainEmailError(provider, status, rawDetail) {
   return `Unable to send email right now (${provider} HTTP ${status}). Please verify your email settings and try again.`;
 }
 async function sendEmail(email, subject, text, html) {
-  const resendKey = cleanEnv(process.env.RESEND_API_KEY);
-  const brevoKey = cleanEnv(process.env.BREVO_API_KEY);
-  const sendgridKey = cleanEnv(process.env.SENDGRID_API_KEY);
+  const resendKey = cleanApiKey(process.env.RESEND_API_KEY, 'RESEND_API_KEY');
+  const brevoKey = cleanApiKey(process.env.BREVO_API_KEY, 'BREVO_API_KEY');
+  const sendgridKey = cleanApiKey(process.env.SENDGRID_API_KEY, 'SENDGRID_API_KEY');
   const rawFrom = cleanEnv(process.env.EMAIL_FROM);
+  const failures = [];
+  const formatFailures = () => {
+    if (failures.length === 1) return failures[0].err;
+    const allInvalid = failures.every(f => f.invalidKey);
+    if (allInvalid) {
+      const names = failures.map(f => f.provider);
+      const list = names.length === 2 ? `${names[0]} and ${names[1]}` : `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+      return new E(502, `${list} rejected their configured API keys. Update at least one active key in your app Secrets (Resend: "re_...", Brevo: "xkeysib-...", SendGrid: "SG....") and remove any unused or placeholder keys.`);
+    }
+    return failures[failures.length - 1].err;
+  };
 
   if (resendKey) {
     const sender = parseSender(rawFrom, 'ABLE Heat Engineering <onboarding@resend.dev>');
@@ -336,80 +264,94 @@ async function sendEmail(email, subject, text, html) {
       });
     } catch (e) {
       console.error('Email delivery error (Resend):', e.message);
-      throw new E(502, 'Could not connect to Resend email service. Please try again.');
+      failures.push({ provider: 'Resend', invalidKey: false, err: new E(502, 'Could not connect to Resend email service. Please try again.') });
     }
-    if (!resp.ok) {
+    if (resp) {
+      if (resp.ok) return;
       const detail = await resp.text().catch(() => '');
       console.error('Email delivery failed (Resend):', resp.status, detail.slice(0, 200));
-      throw new E(502, explainEmailError('Resend', resp.status, detail));
+      const invalidKey = isInvalidKeyError(resp.status, detail);
+      const err = new E(502, explainEmailError('Resend', resp.status, detail));
+      failures.push({ provider: 'Resend', invalidKey, err });
+      if (!invalidKey) throw err;
     }
-    return;
   }
 
   if (brevoKey) {
-    if (!rawFrom || !rawFrom.includes('@')) throw new E(503, 'Email sender address (EMAIL_FROM) is not configured.');
-    const sender = parseSender(rawFrom);
-    let resp;
-    try {
-      resp = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: { 'api-key': brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          sender: { name: sender.name, email: sender.email },
-          to: [{ email }],
-          subject,
-          htmlContent: html,
-          textContent: text
-        }),
-        signal: AbortSignal.timeout(10000)
-      });
-    } catch (e) {
-      console.error('Email delivery error (Brevo):', e.message);
-      throw new E(502, 'Could not connect to Brevo email service. Please try again.');
+    if (!rawFrom || !rawFrom.includes('@')) {
+      if (!failures.length) failures.push({ provider: 'Brevo', invalidKey: false, err: new E(503, 'Email sender address (EMAIL_FROM) is not configured.') });
+    } else {
+      const sender = parseSender(rawFrom);
+      let resp;
+      try {
+        resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: { 'api-key': brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            sender: { name: sender.name, email: sender.email },
+            to: [{ email }],
+            subject,
+            htmlContent: html,
+            textContent: text
+          }),
+          signal: AbortSignal.timeout(10000)
+        });
+      } catch (e) {
+        console.error('Email delivery error (Brevo):', e.message);
+        failures.push({ provider: 'Brevo', invalidKey: false, err: new E(502, 'Could not connect to Brevo email service. Please try again.') });
+      }
+      if (resp) {
+        if (resp.ok) return;
+        const detail = await resp.text().catch(() => '');
+        console.error('Email delivery failed (Brevo):', resp.status, detail.slice(0, 200));
+        const invalidKey = isInvalidKeyError(resp.status, detail);
+        const err = new E(502, explainEmailError('Brevo', resp.status, detail));
+        failures.push({ provider: 'Brevo', invalidKey, err });
+        if (!invalidKey) throw err;
+      }
     }
-    if (!resp.ok) {
-      const detail = await resp.text().catch(() => '');
-      console.error('Email delivery failed (Brevo):', resp.status, detail.slice(0, 200));
-      throw new E(502, explainEmailError('Brevo', resp.status, detail));
-    }
-    return;
   }
 
   if (sendgridKey) {
-    if (!rawFrom || !rawFrom.includes('@')) throw new E(503, 'Email sender address (EMAIL_FROM) is not configured.');
-    const sender = parseSender(rawFrom);
-    let resp;
-    try {
-      resp = await fetch('https://api.sendgrid.com/v3/mail/send', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${sendgridKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          personalizations: [{ to: [{ email }] }],
-          from: { email: sender.email, name: sender.name },
-          subject,
-          content: [{ type: 'text/plain', value: text }, { type: 'text/html', value: html }]
-        }),
-        signal: AbortSignal.timeout(10000)
-      });
-    } catch (e) {
-      console.error('Email delivery error (SendGrid):', e.message);
-      throw new E(502, 'Could not connect to SendGrid email service. Please try again.');
+    if (!rawFrom || !rawFrom.includes('@')) {
+      if (!failures.length) failures.push({ provider: 'SendGrid', invalidKey: false, err: new E(503, 'Email sender address (EMAIL_FROM) is not configured.') });
+    } else {
+      const sender = parseSender(rawFrom);
+      let resp;
+      try {
+        resp = await fetch('https://api.sendgrid.com/v3/mail/send', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${sendgridKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            personalizations: [{ to: [{ email }] }],
+            from: { email: sender.email, name: sender.name },
+            subject,
+            content: [{ type: 'text/plain', value: text }, { type: 'text/html', value: html }]
+          }),
+          signal: AbortSignal.timeout(10000)
+        });
+      } catch (e) {
+        console.error('Email delivery error (SendGrid):', e.message);
+        failures.push({ provider: 'SendGrid', invalidKey: false, err: new E(502, 'Could not connect to SendGrid email service. Please try again.') });
+      }
+      if (resp) {
+        if (resp.ok) return;
+        const detail = await resp.text().catch(() => '');
+        console.error('Email delivery failed (SendGrid):', resp.status, detail.slice(0, 200));
+        const invalidKey = isInvalidKeyError(resp.status, detail);
+        failures.push({ provider: 'SendGrid', invalidKey, err: new E(502, explainEmailError('SendGrid', resp.status, detail)) });
+      }
     }
-    if (!resp.ok) {
-      const detail = await resp.text().catch(() => '');
-      console.error('Email delivery failed (SendGrid):', resp.status, detail.slice(0, 200));
-      throw new E(502, explainEmailError('SendGrid', resp.status, detail));
-    }
-    return;
   }
 
+  if (failures.length) throw formatFailures();
   throw new E(503, 'Email delivery service is not configured. Please set RESEND_API_KEY (or BREVO_API_KEY / SENDGRID_API_KEY) and EMAIL_FROM.');
 }
 
 const isEmailConfigured = () => Boolean(
-  cleanEnv(process.env.RESEND_API_KEY) ||
-  (cleanEnv(process.env.BREVO_API_KEY) && cleanEnv(process.env.EMAIL_FROM).includes('@')) ||
-  (cleanEnv(process.env.SENDGRID_API_KEY) && cleanEnv(process.env.EMAIL_FROM).includes('@'))
+  cleanApiKey(process.env.RESEND_API_KEY, 'RESEND_API_KEY') ||
+  (cleanApiKey(process.env.BREVO_API_KEY, 'BREVO_API_KEY') && cleanEnv(process.env.EMAIL_FROM).includes('@')) ||
+  (cleanApiKey(process.env.SENDGRID_API_KEY, 'SENDGRID_API_KEY') && cleanEnv(process.env.EMAIL_FROM).includes('@'))
 );
 
 async function sendOtpEmail(email, otp) {
@@ -436,6 +378,64 @@ async function sendPasswordResetEmail(email, resetUrl, token) {
     <p style="margin:0;font-size:12px;line-height:1.5;color:#8fa0c8">If you did not request a password reset, you can safely ignore this email.</p>
   </div>`;
   return sendEmail(email, subject, text, html);
+}
+
+const FIREBASE_PROJECT_ID = cleanEnv(process.env.FIREBASE_PROJECT_ID) || 'workflow-11ffd';
+let fbCertsCache = { certs: {}, expiresAt: 0 };
+async function getFirebaseCerts(force = false) {
+  if (!force && Date.now() < fbCertsCache.expiresAt && Object.keys(fbCertsCache.certs).length) {
+    return fbCertsCache.certs;
+  }
+  const resp = await fetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com', {
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!resp.ok) throw new E(502, 'Unable to verify Firebase credentials right now.');
+  const certs = await resp.json();
+  const cc = resp.headers.get('cache-control') || '';
+  const m = /max-age=(\d+)/i.exec(cc);
+  const ttlMs = (m ? Math.max(60, Math.min(86400, Number(m[1]))) : 3600) * 1000;
+  fbCertsCache = { certs, expiresAt: Date.now() + ttlMs };
+  return certs;
+}
+function decodeB64Url(str) {
+  const s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  return Buffer.from(s + '='.repeat((4 - (s.length % 4)) % 4), 'base64');
+}
+async function verifyFirebaseIdToken(idToken, { requireEmailVerified = true } = {}) {
+  const tok = String(idToken || '').trim();
+  const parts = tok.split('.');
+  if (parts.length !== 3) throw new E(401, 'Invalid Firebase sign-in token.');
+  let header, payload;
+  try {
+    header = JSON.parse(decodeB64Url(parts[0]).toString('utf8'));
+    payload = JSON.parse(decodeB64Url(parts[1]).toString('utf8'));
+  } catch {
+    throw new E(401, 'Invalid Firebase sign-in token.');
+  }
+  if (header.alg !== 'RS256' || !header.kid) throw new E(401, 'Unsupported Firebase token algorithm.');
+  let certs = await getFirebaseCerts(false);
+  let pem = certs[header.kid];
+  if (!pem) {
+    certs = await getFirebaseCerts(true);
+    pem = certs[header.kid];
+  }
+  if (!pem) throw new E(401, 'Unable to match Firebase token signing key.');
+  const verifier = crypto.createVerify('RSA-SHA256');
+  verifier.update(`${parts[0]}.${parts[1]}`);
+  verifier.end();
+  if (!verifier.verify(pem, decodeB64Url(parts[2]))) throw new E(401, 'Invalid Firebase token signature.');
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (payload.aud !== FIREBASE_PROJECT_ID) throw new E(401, 'Firebase token project mismatch.');
+  if (payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`) throw new E(401, 'Invalid Firebase token issuer.');
+  if (!Number.isFinite(payload.exp) || payload.exp <= nowSec) throw new E(401, 'Firebase sign-in token has expired. Please sign in again.');
+  if (!Number.isFinite(payload.iat) || payload.iat > nowSec + 300) throw new E(401, 'Invalid Firebase token timestamp.');
+  const uid = String(payload.sub || '').trim();
+  const email = String(payload.email || '').trim().toLowerCase();
+  if (!uid || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new E(401, 'Firebase token missing valid account identity.');
+  const emailVerified = payload.email_verified === true;
+  if (requireEmailVerified && !emailVerified) throw new E(403, 'Please verify your email address with Google/Firebase before signing in.');
+  return { uid, email, name: String(payload.name || '').trim(), emailVerified };
 }
 
 function pruneExpiredSecurityRows() {
@@ -471,92 +471,16 @@ const routes = [
   })],
   ['GET', /^\/api\/india\/states$/, PUB, () => GST_STATES],
 
-  ['POST', /^\/api\/signup\/send-otp$/, PUB, async (_, b, __, ___, req) => {
-    const ip = getClientIp(req);
-    enforceRateLimit('ip-send:' + ip, 15, 15 * 60 * 1000, 'Too many verification requests. Please try again later.');
-
+  ['POST', /^\/api\/signup\/check-email$/, PUB, (_, b, __, ___, req) => {
+    enforceRateLimit('ip-check:' + getClientIp(req), 30, 15 * 60 * 1000, 'Too many requests. Please try again later.');
     const email = String(b.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad('Enter a valid email address.');
     if (one('SELECT 1 x FROM users WHERE email=?', email)) throw new E(409, DUPLICATE_EMAIL_MSG);
-
-    const nowMs = Date.now();
-    const latest = one('SELECT resend_available_at FROM email_otps WHERE email=? AND consumed=0 ORDER BY id DESC LIMIT 1', email);
-    if (latest && latest.resend_available_at > nowMs) {
-      const waitSec = Math.max(1, Math.ceil((latest.resend_available_at - nowMs) / 1000));
-      const err = new E(429, `Please wait ${waitSec} seconds before requesting a new code.`);
-      err.retryAfter = waitSec;
-      throw err;
-    }
-
-    enforceRateLimit('email-send:' + email, 5, 60 * 60 * 1000, 'Too many verification requests for this email. Please try again later.');
-
-    const otp = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-    const salt = crypto.randomBytes(16).toString('hex');
-    const otpHash = hashOtp(otp, salt);
-
-    await sendOtpEmail(email, otp);
-
-    const issuedAt = Date.now();
-    tx(() => {
-      run('UPDATE email_otps SET consumed=1 WHERE email=? AND consumed=0', email);
-      run(
-        'INSERT INTO email_otps(email,otp_hash,salt,attempts,max_attempts,expires_at,verified,consumed,resend_available_at,created_at) VALUES(?,?,?,0,?,?,0,0,?,?)',
-        email, otpHash, salt, OTP_MAX_ATTEMPTS, issuedAt + OTP_TTL_MS, issuedAt + OTP_RESEND_COOLDOWN_MS, issuedAt
-      );
-    });
-
-    return {
-      ok: true,
-      email,
-      expires_in: Math.floor(OTP_TTL_MS / 1000),
-      resend_in: Math.floor(OTP_RESEND_COOLDOWN_MS / 1000)
-    };
+    return { ok: true, available: true };
   }],
 
-  ['POST', /^\/api\/signup\/verify-otp$/, PUB, (_, b, __, ___, req) => {
-    enforceRateLimit('ip-verify:' + getClientIp(req), 30, 15 * 60 * 1000, 'Too many verification attempts. Please try again later.');
-
-    const email = String(b.email || '').trim().toLowerCase();
-    const code = String(b.otp || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad('Enter a valid email address.');
-    if (!/^\d{6}$/.test(code)) bad('Enter a valid 6-digit verification code.');
-    if (one('SELECT 1 x FROM users WHERE email=?', email)) throw new E(409, DUPLICATE_EMAIL_MSG);
-
-    const row = one('SELECT * FROM email_otps WHERE email=? AND consumed=0 AND verified=0 ORDER BY id DESC LIMIT 1', email);
-    if (!row) bad('No active verification code found. Please request a new code.');
-
-    const nowMs = Date.now();
-    if (nowMs > row.expires_at) {
-      run('UPDATE email_otps SET consumed=1 WHERE id=?', row.id);
-      bad('Verification code has expired. Please request a new code.');
-    }
-    if (row.attempts >= row.max_attempts) {
-      run('UPDATE email_otps SET consumed=1 WHERE id=?', row.id);
-      throw new E(429, 'Maximum verification attempts reached. Please request a new code.');
-    }
-
-    if (!verifyOtpHash(code, row.salt, row.otp_hash)) {
-      const nextAttempts = row.attempts + 1;
-      if (nextAttempts >= row.max_attempts) {
-        run('UPDATE email_otps SET attempts=?, consumed=1 WHERE id=?', nextAttempts, row.id);
-        throw new E(429, 'Maximum verification attempts reached. Please request a new code.');
-      }
-      run('UPDATE email_otps SET attempts=? WHERE id=?', nextAttempts, row.id);
-      const left = row.max_attempts - nextAttempts;
-      bad(`Incorrect verification code. ${left} attempt${left === 1 ? '' : 's'} remaining.`);
-    }
-
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    const res = run(
-      "UPDATE email_otps SET otp_hash='', verified=1, verified_token_hash=?, verified_expires_at=? WHERE id=? AND verified=0 AND consumed=0",
-      sha(verificationToken), nowMs + VERIFIED_TOKEN_TTL_MS, row.id
-    );
-    if (res.changes !== 1) bad('Verification code is no longer valid. Please request a new code.');
-
-    return { ok: true, message: 'Email verified successfully!', verification_token: verificationToken };
-  }],
-
-  ['POST', /^\/api\/signup$/, PUB, (_, b, __, ___, req) => {
+  ['POST', /^\/api\/signup$/, PUB, async (_, b, __, ___, req) => {
+    enforceRateLimit('ip-signup:' + getClientIp(req), 20, 15 * 60 * 1000, 'Too many sign-up attempts. Please try again later.');
     const email = String(b.email || '').trim().toLowerCase();
     const name = `${String(b.first || '').trim()} ${String(b.last || '').trim()}`.trim();
     const gst = String(b.gstin || '').trim().toUpperCase();
@@ -571,17 +495,15 @@ const routes = [
     if (b.consent !== true) bad('Consent is required to create your workspace.');
     if (one('SELECT 1 x FROM users WHERE email=?', email)) throw new E(409, DUPLICATE_EMAIL_MSG);
 
-    const vTok = String(b.verification_token || '').trim();
-    if (!/^[a-f0-9]{64}$/i.test(vTok)) throw new E(403, 'Email verification is required before creating an account.');
+    let fb = null;
+    if (b.firebase_id_token) {
+      fb = await verifyFirebaseIdToken(b.firebase_id_token, { requireEmailVerified: false });
+      if (fb.email !== email) bad('Firebase account email does not match registration email.');
+    }
 
     return tx(() => {
       if (one('SELECT 1 x FROM users WHERE email=?', email)) throw new E(409, DUPLICATE_EMAIL_MSG);
-      const vRow = one('SELECT * FROM email_otps WHERE email=? AND verified=1 AND consumed=0 AND verified_token_hash=?', email, sha(vTok));
-      if (!vRow || Date.now() > Number(vRow.verified_expires_at || 0)) {
-        throw new E(403, 'Email verification expired or invalid. Please verify your email again.');
-      }
-      const consumed = run('UPDATE email_otps SET consumed=1, verified_token_hash=NULL WHERE id=? AND consumed=0', vRow.id);
-      if (consumed.changes !== 1) throw new E(403, 'Email verification token already used.');
+      if (fb && one('SELECT 1 x FROM users WHERE firebase_uid=?', fb.uid)) throw new E(409, DUPLICATE_EMAIL_MSG);
 
       const stateCode = gst ? stateFromGSTIN(gst).code : '33';
       const pan = gst ? gst.slice(2, 12) : null;
@@ -589,24 +511,51 @@ const routes = [
         'INSERT INTO tenants(name,gstin,pan,state_code,template,basis,created) VALUES(?,?,?,?,?,?,?)',
         String(b.business).trim(), gst || null, pan, stateCode, b.template, b.basis, now()
       ).lastInsertRowid);
+      const isVerified = fb && fb.emailVerified ? 1 : 0;
       const uid = Number(run(
-        'INSERT INTO users(tenant_id,email,name,role,pw,email_verified,email_verified_at) VALUES(?,?,?,?,?,1,?)',
-        tid, email, name, 'owner', hash(b.password), now()
+        'INSERT INTO users(tenant_id,email,name,role,pw,email_verified,email_verified_at,firebase_uid) VALUES(?,?,?,?,?,?,?,?)',
+        tid, email, name, 'owner', hash(b.password), isVerified, isVerified ? now() : null, fb ? fb.uid : null
       ).lastInsertRowid);
       seedTenantDefaults(tid, b.template, gst || null, uid);
-      audit({ id: uid, tenant_id: tid }, 'tenant.create', `${b.business} (${b.template})`);
+      audit({ id: uid, tenant_id: tid }, 'tenant.create', `${b.business} (${b.template})${fb ? ' [Firebase linked]' : ''}`);
+      if (fb && !fb.emailVerified) {
+        return {
+          status: 201,
+          body: { ok: true, requires_email_verification: true, email }
+        };
+      }
       const tok = sessionToken(uid);
       return { status: 201, headers: session(uid, req, tok), body: { ok: true, token: tok } };
     });
   }],
 
-  ['POST', /^\/api\/login$/, PUB, (_, b, __, ___, req) => {
+  ['POST', /^\/api\/login$/, PUB, async (_, b, __, ___, req) => {
     const email = String(b.email || '').trim().toLowerCase();
     enforceRateLimit('ip-login:' + getClientIp(req), 25, 15 * 60 * 1000, 'Too many sign-in attempts. Please wait before trying again.');
     if (email) enforceRateLimit('email-login:' + email, 10, 15 * 60 * 1000, 'Too many sign-in attempts for this account. Please wait before trying again.');
 
     const u = one('SELECT * FROM users WHERE email=? AND active=1', email);
     if (!u || !verify(String(b.password || ''), u.pw)) throw new E(401, 'Incorrect email or password.');
+
+    let fb = null;
+    if (b.firebase_id_token) {
+      fb = await verifyFirebaseIdToken(b.firebase_id_token, { requireEmailVerified: false });
+      if (fb.email !== email) throw new E(401, 'Incorrect email or password.');
+      if (fb.emailVerified) {
+        run(
+          'UPDATE users SET email_verified=1, email_verified_at=COALESCE(email_verified_at,?), firebase_uid=COALESCE(firebase_uid,?) WHERE id=?',
+          now(),
+          one('SELECT 1 x FROM users WHERE firebase_uid=? AND id<>?', fb.uid, u.id) ? null : fb.uid,
+          u.id
+        );
+        u.email_verified = 1;
+      } else if (u.firebase_uid || !u.email_verified) {
+        throw new E(403, UNVERIFIED_EMAIL_MSG);
+      }
+    } else if (u.firebase_uid && !u.email_verified) {
+      throw new E(403, UNVERIFIED_EMAIL_MSG);
+    }
+
     if (u.mfa_enabled) {
       if (!b.totp) return { status: 200, body: { mfa_required: true } };
       enforceRateLimit('mfa-login:' + u.id, 5, 5 * 60 * 1000, 'Too many authenticator attempts. Please wait before trying again.');
@@ -626,27 +575,30 @@ const routes = [
   }],
 
   ['POST', /^\/api\/auth\/firebase$/, PUB, async (_, b, __, ___, req) => {
-    enforceRateLimit('ip-fb-login:' + getClientIp(req), 25, 15 * 60 * 1000, 'Too many sign-in attempts. Please wait before trying again.');
-    const claims = await verifyFirebaseIdToken(b.idToken);
+    enforceRateLimit('ip-fb:' + getClientIp(req), 25, 15 * 60 * 1000, 'Too many sign-in attempts. Please wait before trying again.');
+    const fb = await verifyFirebaseIdToken(b.id_token, { requireEmailVerified: true });
 
-    let u = one('SELECT * FROM users WHERE firebase_uid=? AND active=1', claims.uid);
+    let u = one('SELECT * FROM users WHERE firebase_uid=? AND active=1', fb.uid);
+    if (u && !u.email_verified) {
+      run('UPDATE users SET email_verified=1, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?', now(), u.id);
+      u = one('SELECT * FROM users WHERE id=?', u.id);
+    }
     if (!u) {
-      const byEmail = one('SELECT * FROM users WHERE email=? AND active=1', claims.email);
+      const byEmail = one('SELECT * FROM users WHERE email=? AND active=1', fb.email);
       if (byEmail) {
-        if (byEmail.firebase_uid && byEmail.firebase_uid !== claims.uid) {
-          throw new E(409, 'This email is already linked to a different Firebase account.');
+        if (byEmail.firebase_uid && byEmail.firebase_uid !== fb.uid) {
+          throw new E(409, 'This email address is already linked to a different Firebase account.');
         }
-        run('UPDATE users SET firebase_uid=?, email_verified=1, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?',
-          claims.uid, now(), byEmail.id);
+        run('UPDATE users SET firebase_uid=?, email_verified=1, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?', fb.uid, now(), byEmail.id);
         u = one('SELECT * FROM users WHERE id=?', byEmail.id);
       }
     }
     if (!u) {
-      const inactive = one('SELECT 1 x FROM users WHERE (firebase_uid=? OR email=?) AND active=0', claims.uid, claims.email);
-      if (inactive) throw new E(403, 'This account has been deactivated. Contact your administrator.');
-      return { status: 200, body: { needs_onboarding: true, email: claims.email, name: claims.name } };
+      if (one('SELECT 1 x FROM users WHERE email=? AND active=0', fb.email) || one('SELECT 1 x FROM users WHERE firebase_uid=? AND active=0', fb.uid)) {
+        throw new E(403, 'This account is inactive. Contact your administrator.');
+      }
+      return { ok: false, needs_onboarding: true, email: fb.email, name: fb.name || fb.email.split('@')[0] };
     }
-
     if (u.mfa_enabled) {
       if (!b.totp) return { status: 200, body: { mfa_required: true } };
       enforceRateLimit('mfa-login:' + u.id, 5, 5 * 60 * 1000, 'Too many authenticator attempts. Please wait before trying again.');
@@ -654,25 +606,18 @@ const routes = [
       if (matchedStep === null) throw new E(401, 'Invalid authenticator code.');
       run('UPDATE users SET last_totp_step=? WHERE id=?', matchedStep, u.id);
     }
-
-    run('UPDATE users SET last_login=?, email_verified=1, email_verified_at=COALESCE(email_verified_at,?) WHERE id=?',
-      now(), now(), u.id);
+    run('UPDATE users SET last_login=? WHERE id=?', now(), u.id);
     const tok = sessionToken(u.id);
-    audit(u, 'user.firebase_login', claims.provider);
     return { headers: session(u.id, req, tok), body: { ok: true, token: tok } };
   }],
 
-  ['POST', /^\/api\/signup\/firebase$/, PUB, async (_, b, __, ___, req) => {
-    enforceRateLimit('ip-fb-signup:' + getClientIp(req), 15, 15 * 60 * 1000, 'Too many signup attempts. Please try again later.');
-    const claims = await verifyFirebaseIdToken(b.idToken);
-    const fallbackFirst = (claims.name || '').split(/\s+/)[0] || '';
-    const fallbackLast = (claims.name || '').split(/\s+/).slice(1).join(' ') || '';
-    const first = String(b.first ?? fallbackFirst).trim();
-    const last = String(b.last ?? fallbackLast).trim();
-    const name = `${first} ${last}`.trim();
-    const gst = String(b.gstin || '').trim().toUpperCase();
+  ['POST', /^\/api\/auth\/firebase\/signup$/, PUB, async (_, b, __, ___, req) => {
+    enforceRateLimit('ip-fb-signup:' + getClientIp(req), 15, 15 * 60 * 1000, 'Too many registration attempts. Please try again later.');
+    const fb = await verifyFirebaseIdToken(b.id_token);
+    const name = String(b.name || fb.name || fb.email.split('@')[0]).trim();
     const business = String(b.business || '').trim();
-    if (!first || !last) bad('Enter your first and last name.');
+    const gst = String(b.gstin || '').trim().toUpperCase();
+    if (!name) bad('Enter your name.');
     if (!business) bad('Enter your business name.');
     if (gst && !validateGSTIN(gst)) bad('Enter a valid 15-character GSTIN.');
     if (!one('SELECT 1 x FROM templates WHERE name=?', b.template)) bad('Choose a chart of accounts template.');
@@ -680,7 +625,7 @@ const routes = [
     if (b.consent !== true) bad('Consent is required to create your workspace.');
 
     return tx(() => {
-      if (one('SELECT 1 x FROM users WHERE email=? OR firebase_uid=?', claims.email, claims.uid)) {
+      if (one('SELECT 1 x FROM users WHERE email=? OR firebase_uid=?', fb.email, fb.uid)) {
         throw new E(409, DUPLICATE_EMAIL_MSG);
       }
       const stateCode = gst ? stateFromGSTIN(gst).code : '33';
@@ -689,13 +634,13 @@ const routes = [
         'INSERT INTO tenants(name,gstin,pan,state_code,template,basis,created) VALUES(?,?,?,?,?,?,?)',
         business, gst || null, pan, stateCode, b.template, b.basis, now()
       ).lastInsertRowid);
-      const unusablePw = hash(crypto.randomBytes(32).toString('hex'));
+      const randomPw = crypto.randomBytes(32).toString('hex');
       const uid = Number(run(
-        'INSERT INTO users(tenant_id,email,name,role,pw,email_verified,email_verified_at,firebase_uid,last_login) VALUES(?,?,?,?,?,1,?,?,?)',
-        tid, claims.email, name, 'owner', unusablePw, now(), claims.uid, now()
+        'INSERT INTO users(tenant_id,email,name,role,pw,email_verified,email_verified_at,firebase_uid) VALUES(?,?,?,?,?,1,?,?)',
+        tid, fb.email, name, 'owner', hash(randomPw), now(), fb.uid
       ).lastInsertRowid);
       seedTenantDefaults(tid, b.template, gst || null, uid);
-      audit({ id: uid, tenant_id: tid }, 'tenant.create', `${business} (${b.template}, firebase)`);
+      audit({ id: uid, tenant_id: tid }, 'tenant.create', `${business} (${b.template}) via Firebase`);
       const tok = sessionToken(uid);
       return { status: 201, headers: session(uid, req, tok), body: { ok: true, token: tok } };
     });
@@ -785,7 +730,6 @@ const routes = [
     nav: NAV[u.role],
     perms: R[u.role],
     mfa_enabled: Boolean(u.mfa_enabled),
-    firebase_linked: Boolean(u.firebase_uid),
     tenant: u.tenant_id ? one('SELECT id,name,gstin,pan,tan,state_code,template,basis,plan,sub_status FROM tenants WHERE id=?', u.tenant_id) : null
   })],
 
@@ -1718,6 +1662,233 @@ const routes = [
   ['GET', /^\/api\/platform\/audit$/, null, u => {
     need(u, 'platform');
     return q('SELECT a.ts,a.action,a.detail,u.name actor FROM audit a LEFT JOIN users u ON u.id=a.actor WHERE a.tenant_id IS NULL ORDER BY a.id DESC LIMIT 200');
+  }],
+
+  /* ---------- Permanent Delete Endpoints (Mutable Records Only) ---------- */
+  ['DELETE', /^\/api\/platform\/tenants\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'platform');
+    const tid = +m[1];
+    const t = one('SELECT * FROM tenants WHERE id=?', tid);
+    if (!t) throw new E(404, 'Tenant not found.');
+    if (one("SELECT 1 x FROM vouchers WHERE tenant_id=? AND status='Posted'", tid)) {
+      throw new E(409, 'This tenant has posted ledger entries that cannot be permanently deleted.');
+    }
+    tx(() => {
+      const uids = q('SELECT id FROM users WHERE tenant_id=?', tid).map(r => r.id);
+      uids.forEach(uid => {
+        run('DELETE FROM sessions WHERE user_id=?', uid);
+        run('DELETE FROM dashboard_layouts WHERE user_id=?', uid);
+        run('DELETE FROM password_resets WHERE user_id=?', uid);
+      });
+      const draftIds = q("SELECT id FROM vouchers WHERE tenant_id=? AND status<>'Posted'", tid).map(r => r.id);
+      draftIds.forEach(vid => run('DELETE FROM lines WHERE voucher_id=?', vid));
+      run("DELETE FROM vouchers WHERE tenant_id=? AND status<>'Posted'", tid);
+      [
+        'accounts', 'tenant_templates', 'invitations', 'fiscal_periods', 'parties',
+        'recurring_journals', 'expenses', 'bill_payments', 'bills', 'bank_transactions',
+        'bank_rules', 'bank_accounts', 'gstr2b_matches', 'gstr2b_imports', 'gst_rates',
+        'hsn_sac_codes', 'gstins', 'tax_challans', 'tds_entries', 'tds_sections',
+        'compliance_calendar', 'import_batches', 'export_jobs', 'alert_rules', 'subscriptions',
+        'users'
+      ].forEach(tbl => run(`DELETE FROM ${tbl} WHERE tenant_id=?`, tid));
+      run('DELETE FROM tenants WHERE id=?', tid);
+      audit(u, 'platform.tenant_delete', `${t.name} (#${tid})`, null);
+    });
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/platform\/plans\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'platform');
+    const row = one('SELECT * FROM platform_plans WHERE id=?', +m[1]);
+    if (!row) throw new E(404, 'Plan not found.');
+    run('DELETE FROM platform_plans WHERE id=?', row.id);
+    audit(u, 'platform.plan_delete', row.code, null);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/platform\/templates\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'platform');
+    const row = one('SELECT * FROM templates WHERE id=?', +m[1]);
+    if (!row) throw new E(404, 'Template not found.');
+    run('DELETE FROM templates WHERE id=?', row.id);
+    audit(u, 'platform.template_delete', row.name, null);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/platform\/settings\/([^/]+)$/, null, (u, _, m) => {
+    need(u, 'platform');
+    let key = '';
+    try { key = decodeURIComponent(m[1]).trim(); } catch { bad('Invalid setting key.'); }
+    const row = one('SELECT * FROM platform_settings WHERE key=?', key);
+    if (!row) throw new E(404, 'Setting not found.');
+    run('DELETE FROM platform_settings WHERE key=?', key);
+    audit(u, 'platform.setting_delete', key, null);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/accounts\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'coa');
+    const acc = one('SELECT * FROM accounts WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!acc) throw new E(404, 'Account not found.');
+    if (acc.sys) throw new E(400, 'System locked accounts cannot be removed.');
+    if (one('SELECT 1 x FROM lines WHERE account_id=?', acc.id)) throw new E(409, 'Accounts with ledger postings cannot be removed. Deactivate it instead.');
+    if (one('SELECT 1 x FROM expenses WHERE (category_account_id=? OR pay_account_id=?) AND tenant_id=?', acc.id, acc.id, u.tenant_id)) throw new E(409, 'Account is used by recorded expenses and cannot be removed.');
+    if (one('SELECT 1 x FROM bank_rules WHERE account_id=? AND tenant_id=?', acc.id, u.tenant_id)) throw new E(409, 'Account is used by a bank rule and cannot be removed.');
+    if (one('SELECT 1 x FROM bank_accounts WHERE account_id=? AND tenant_id=?', acc.id, u.tenant_id)) throw new E(409, 'Account is linked to a bank account and cannot be removed.');
+    if (one('SELECT 1 x FROM bill_payments WHERE pay_account_id=? AND tenant_id=?', acc.id, u.tenant_id)) throw new E(409, 'Account is used by bill payments and cannot be removed.');
+    run('DELETE FROM accounts WHERE id=? AND tenant_id=?', acc.id, u.tenant_id);
+    audit(u, 'account.delete', `${acc.code} ${acc.name}`);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/coa\/private-templates\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'coa');
+    const row = one('SELECT * FROM tenant_templates WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Private template not found.');
+    run('DELETE FROM tenant_templates WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'coa.private_template_delete', row.name);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/recurring-journals\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'entry');
+    const row = one('SELECT * FROM recurring_journals WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Recurring journal not found.');
+    run('DELETE FROM recurring_journals WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'recurring.delete', row.name);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/parties\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'parties');
+    const row = one('SELECT * FROM parties WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Customer or vendor not found.');
+    run('DELETE FROM parties WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'party.delete', `${row.kind}: ${row.name}`);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/expenses\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'entry');
+    const row = one('SELECT * FROM expenses WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Expense not found.');
+    run('DELETE FROM expenses WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'expense.delete', `${row.vendor_name || 'Expense'} (${inr(row.amount)})`);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/bills\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'entry');
+    const row = one('SELECT * FROM bills WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Vendor bill not found.');
+    tx(() => {
+      run('DELETE FROM bill_payments WHERE bill_id=? AND tenant_id=?', row.id, u.tenant_id);
+      run('DELETE FROM bills WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+      audit(u, 'bill.delete', `${row.bill_no} (${row.vendor_name})`);
+    });
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/banking\/transactions\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'banking');
+    const row = one('SELECT * FROM bank_transactions WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Bank transaction not found.');
+    run('DELETE FROM bank_transactions WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'banking.txn_delete', `${row.date} ${row.description}`);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/banking\/rules\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'banking');
+    const row = one('SELECT * FROM bank_rules WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Bank rule not found.');
+    run('DELETE FROM bank_rules WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'banking.rule_delete', row.keyword);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/imports\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'import');
+    const row = one('SELECT * FROM import_batches WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Import batch not found.');
+    run('DELETE FROM import_batches WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'import.delete', `${row.filename} (#${row.id})`);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/compliance\/calendar\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'compliance');
+    const row = one('SELECT * FROM compliance_calendar WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Compliance item not found.');
+    run('DELETE FROM compliance_calendar WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'compliance.calendar_delete', row.title);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/compliance\/tds-sections\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'compliance');
+    const row = one('SELECT * FROM tds_sections WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'TDS section not found.');
+    run('DELETE FROM tds_sections WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'compliance.tds_delete', row.section);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/compliance\/gstr2b-matches\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'compliance');
+    const row = one('SELECT * FROM gstr2b_matches WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'GSTR-2B match not found.');
+    run('DELETE FROM gstr2b_matches WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'compliance.gstr2b_delete', `${row.supplier_gstin} ${row.invoice_no}`);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/compliance\/gstins\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'compliance');
+    const row = one('SELECT * FROM gstins WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'GSTIN not found.');
+    run('DELETE FROM gstins WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'compliance.gstin_delete', row.gstin);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/users\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'users');
+    const target = one('SELECT * FROM users WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!target) throw new E(404, 'User not found.');
+    if (target.role === 'owner') throw new E(400, 'The workspace Owner cannot be removed.');
+    if (target.id === u.id) throw new E(400, 'You cannot remove your own account.');
+    if (target.role === 'admin' && u.role !== 'owner') throw new E(403, 'Only the Owner can remove a Business Admin.');
+    if (one('SELECT 1 x FROM vouchers WHERE created_by=? AND tenant_id=?', target.id, u.tenant_id)) {
+      throw new E(409, 'This user created ledger vouchers and cannot be permanently deleted. Deactivate them instead.');
+    }
+    tx(() => {
+      run('DELETE FROM sessions WHERE user_id=?', target.id);
+      run('DELETE FROM dashboard_layouts WHERE user_id=?', target.id);
+      run('DELETE FROM password_resets WHERE user_id=?', target.id);
+      run('DELETE FROM users WHERE id=? AND tenant_id=?', target.id, u.tenant_id);
+      audit(u, 'user.delete', target.email);
+    });
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/invitations\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'users');
+    const row = one('SELECT * FROM invitations WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Invitation not found.');
+    run('DELETE FROM invitations WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'invitation.delete', row.email);
+    return { ok: true };
+  }],
+
+  ['DELETE', /^\/api\/periods\/(\d+)$/, null, (u, _, m) => {
+    need(u, 'lock');
+    const row = one('SELECT * FROM fiscal_periods WHERE id=? AND tenant_id=?', +m[1], u.tenant_id);
+    if (!row) throw new E(404, 'Fiscal period not found.');
+    if (row.locked) throw new E(400, 'Unlock the fiscal period before removing it.');
+    run('DELETE FROM fiscal_periods WHERE id=? AND tenant_id=?', row.id, u.tenant_id);
+    audit(u, 'period.delete', row.label);
+    return { ok: true };
   }]
 ];
 
@@ -1735,19 +1906,7 @@ const BASE_SEC_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
-const FB_AUTH_HOST = FIREBASE_CFG ? `https://${FIREBASE_CFG.authDomain}` : '';
-const HTML_CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.googleusercontent.com",
-  `connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.googleapis.com https://www.gstatic.com${FB_AUTH_HOST ? ' ' + FB_AUTH_HOST : ''}`,
-  "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'"
-].join('; ');
+const HTML_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://*.firebaseio.com https://www.gstatic.com; frame-src 'self' https://${FIREBASE_PROJECT_ID}.firebaseapp.com https://accounts.google.com; base-uri 'self'; form-action 'self'; object-src 'none'`;
 const secHeaders = (req, extra = {}, isHtml = false) => ({
   ...BASE_SEC_HEADERS,
   ...(isHttps(req) ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
@@ -1761,6 +1920,11 @@ const send = (res, req, code, obj, h = {}) => {
 };
 
 const PAGES = { '/': 'index.html', '/app': 'app.html' };
+const STATIC_ASSETS = {
+  '/firebase.js': ['firebase.js', 'text/javascript; charset=utf-8'],
+  '/loading.js': ['loading.js', 'text/javascript; charset=utf-8'],
+  '/loading.css': ['loading.css', 'text/css; charset=utf-8']
+};
 
 pruneExpiredSecurityRows();
 setInterval(pruneExpiredSecurityRows, 10 * 60 * 1000).unref();
@@ -1770,9 +1934,11 @@ const srv = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname.replace(/(.)\/$/, '$1');
     if (!p.startsWith('/api/')) {
-      if ((req.method === 'GET' || req.method === 'HEAD') && p === '/firebase-applet-config.json') {
-        if (!FIREBASE_CFG) return send(res, req, 404, { error: 'Firebase not configured.' });
-        return send(res, req, 200, FIREBASE_CFG);
+      if ((req.method === 'GET' || req.method === 'HEAD') && STATIC_ASSETS[p]) {
+        const [fileName, contentType] = STATIC_ASSETS[p];
+        const asset = fs.readFileSync(path.join(__dirname, 'public', fileName));
+        res.writeHead(200, secHeaders(req, { 'Content-Type': contentType, 'Content-Length': asset.length, 'Cache-Control': 'no-cache' }));
+        return res.end(req.method === 'HEAD' ? undefined : asset);
       }
       if ((req.method === 'GET' || req.method === 'HEAD') && PAGES[p]) {
         const html = fs.readFileSync(path.join(__dirname, 'public', PAGES[p]));

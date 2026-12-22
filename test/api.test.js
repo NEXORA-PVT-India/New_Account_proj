@@ -40,33 +40,6 @@ async function verifyEmailToken(c, email) {
   return v.j.verification_token;
 }
 
-const fbTestCfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'firebase-applet-config.json'), 'utf8'));
-const fbKeys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-const b64u = x => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-function makeFbToken(overrides = {}, kid = 'test-kid') {
-  const nowSec = Math.floor(Date.now() / 1000);
-  const header = { alg: 'RS256', typ: 'JWT', kid };
-  const payload = {
-    iss: `https://securetoken.google.com/${fbTestCfg.projectId}`,
-    aud: fbTestCfg.projectId,
-    auth_time: nowSec - 10,
-    iat: nowSec - 10,
-    exp: nowSec + 3600,
-    sub: 'fb-uid-12345',
-    email: 'google-user@a.test',
-    email_verified: true,
-    name: 'Priya Nair',
-    firebase: { sign_in_provider: 'google.com' },
-    ...overrides
-  };
-  const body = `${b64u(header)}.${b64u(payload)}`;
-  const signer = crypto.createSign('RSA-SHA256');
-  signer.update(body);
-  signer.end();
-  const sig = signer.sign(fbKeys.privateKey).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-  return `${body}.${sig}`;
-}
-
 (async () => {
   await new Promise(resolve => mailSink.listen(0, '127.0.0.1', resolve));
   const mailPort = mailSink.address().port;
@@ -77,7 +50,6 @@ function makeFbToken(overrides = {}, kid = 'test-kid') {
       PORT,
       DB_FILE: DBF,
       MFA_ENCRYPTION_KEY: 'test-mfa-secret-key-for-aes-gcm',
-      FIREBASE_TEST_PUBLIC_KEY: fbKeys.publicKey.export({ type: 'spki', format: 'pem' }),
       PLATFORM_ADMIN_EMAIL: 'platform@able.test',
       PLATFORM_ADMIN_PASSWORD: 'platform-pass-1',
       RESEND_API_KEY: 'test-resend-key',
@@ -95,53 +67,19 @@ function makeFbToken(overrides = {}, kid = 'test-kid') {
   const tprev = await anon.get('/api/templates/preview');
   ok(tprev.s === 200 && tprev.j.base_accounts.length > 25 && tprev.j.templates.length === 18 && tprev.j.templates.find(t => t.name === 'Manufacturing').accounts.length > 0, 'Template preview returns base accounts and all 18 industry templates');
 
-  // Sign-up validation & OTP security
+  // Sign-up validation & direct registration (email OTP gate removed)
   for (const [o, m] of [[{ gstin: 'BAD' }, 'bad GSTIN'], [{ password: 'short' }, 'short password'], [{ template: 'Nope' }, 'unknown template'], [{ consent: false }, 'missing consent'], [{ email: 'x' }, 'bad email']])
     ok((await client().post('/api/signup', signup(o))).s === 400, 'Sign-up rejects ' + m);
-  ok((await client().post('/api/signup', signup())).s === 403 && (await client().post('/api/signup', signup({ verification_token: 'f'.repeat(64) }))).s === 403, 'Direct signup without email OTP verification is blocked');
-  ok((await client().post('/api/signup/send-otp', { email: 'not-an-email' })).s === 400, 'OTP send rejects invalid email format');
+  ok((await client().post('/api/signup/check-email', { email: 'not-an-email' })).s === 400, 'Email check rejects invalid email format');
+  ok((await client().post('/api/signup/check-email', { email: 'owner@a.test' })).s === 200, 'Unused email is reported available');
 
   const owner = client();
-  const otpSend1 = await owner.post('/api/signup/send-otp', { email: 'owner@a.test' });
-  const realOtp1 = lastOtpFor('owner@a.test');
-  ok(otpSend1.s === 200 && !('otp' in otpSend1.j) && /^\d{6}$/.test(realOtp1 || ''), 'OTP is generated securely on backend, sent via email service, and omitted from API response');
-  const cooldownRes = await owner.post('/api/signup/send-otp', { email: 'owner@a.test' });
-  ok(cooldownRes.s === 429 && cooldownRes.j.retry_after > 0, 'Resend OTP enforces 60-second cooldown');
-  ok((await owner.post('/api/signup/verify-otp', { email: 'owner@a.test', otp: '12AB' })).s === 400, 'Non-6-digit OTP format is rejected');
-
-  // 5 incorrect OTP attempts lockout
-  for (let i = 0; i < 4; i++) {
-    const wrongOtp = realOtp1 === '999999' ? '000001' : '999999';
-    ok((await owner.post('/api/signup/verify-otp', { email: 'owner@a.test', otp: wrongOtp })).s === 400, `Incorrect OTP attempt ${i + 1} fails`);
-  }
-  const wrong5 = realOtp1 === '999999' ? '000001' : '999999';
-  ok((await owner.post('/api/signup/verify-otp', { email: 'owner@a.test', otp: wrong5 })).s === 429, '5th incorrect OTP attempt locks verification session');
-  ok((await owner.post('/api/signup/verify-otp', { email: 'owner@a.test', otp: realOtp1 })).s === 400, 'Locked OTP cannot be used even with correct code');
-
-  // Expiration check
-  const otpDb = new DatabaseSync(DBF);
-  otpDb.exec("UPDATE email_otps SET resend_available_at = 0 WHERE email='owner@a.test'");
-  ok((await owner.post('/api/signup/send-otp', { email: 'owner@a.test' })).s === 200, 'New OTP can be requested after cooldown');
-  const expiredOtp = lastOtpFor('owner@a.test');
-  otpDb.exec("UPDATE email_otps SET expires_at = 1, resend_available_at = 0 WHERE email='owner@a.test' AND consumed=0");
-  const expCheck = await owner.post('/api/signup/verify-otp', { email: 'owner@a.test', otp: expiredOtp });
-  ok(expCheck.s === 400 && /expired/i.test(expCheck.j.error), 'Expired OTP is rejected');
-
-  // Successful verification & single-use invalidation
-  ok((await owner.post('/api/signup/send-otp', { email: 'owner@a.test' })).s === 200, 'Resend issues fresh OTP');
-  const validOtp = lastOtpFor('owner@a.test');
-  const verifyOk = await owner.post('/api/signup/verify-otp', { email: 'owner@a.test', otp: validOtp });
-  ok(verifyOk.s === 200 && verifyOk.j.message === 'Email verified successfully!' && typeof verifyOk.j.verification_token === 'string', 'Valid OTP returns exact success message and verification token');
-  ok((await owner.post('/api/signup/verify-otp', { email: 'owner@a.test', otp: validOtp })).s === 400, 'Verified OTP is invalidated immediately and cannot be reused');
-  otpDb.close();
-
-  // Owner tenant (new tenant starts empty)
-  ok((await owner.post('/api/signup', signup({ gstin: '33AAAAA0000A1Z5', verification_token: verifyOk.j.verification_token }))).s === 201, 'Owner signs up with verified email and a tenant is created');
-  ok((await client().post('/api/signup', signup({ verification_token: verifyOk.j.verification_token }))).s === 409, 'Duplicate email is rejected on signup');
-  const dupOtp = await client().post('/api/signup/send-otp', { email: 'owner@a.test' });
-  ok(dupOtp.s === 409 && dupOtp.j.error === 'This email address is already registered. Please log in or use another email address.', 'Duplicate email check on send-otp returns exact prompt message');
+  ok((await owner.post('/api/signup', signup({ gstin: '33AAAAA0000A1Z5' }))).s === 201, 'Owner signs up directly and a tenant is created');
+  ok((await client().post('/api/signup', signup())).s === 409, 'Duplicate email is rejected on signup');
+  const dupCheck = await client().post('/api/signup/check-email', { email: 'owner@a.test' });
+  ok(dupCheck.s === 409 && dupCheck.j.error === 'This email address is already registered. Please log in or use another email address.', 'Duplicate email check returns exact registered-email message');
   let me = (await owner.get('/api/me')).j;
-  ok(me.role === 'owner' && me.email_verified === true && me.title === 'Owner Dashboard' && me.tenant.name === 'Alpha Traders', 'Owner lands on the Owner Dashboard with email_verified status saved');
+  ok(me.role === 'owner' && me.email_verified === false && me.title === 'Owner Dashboard' && me.tenant.name === 'Alpha Traders', 'Owner lands on the Owner Dashboard with email_verified=false for unverified direct signup');
   const accts = (await owner.get('/api/accounts')).j, A = c => accts.find(a => a.code === c).id;
   ok(accts.length > 15 && accts.find(a => a.name === 'Bank').sys === 1 && accts.find(a => a.name === 'Retained earnings').sys === 1, 'Chart of accounts is seeded and system accounts are locked');
   ok((await owner.get('/api/vouchers')).j.length === 0, 'New tenant has no transactions');
@@ -216,8 +154,7 @@ function makeFbToken(overrides = {}, kid = 'test-kid') {
 
   // Tenant isolation
   const other = client();
-  const otherTok = await verifyEmailToken(other, 'owner@b.test');
-  ok((await other.post('/api/signup', signup({ email: 'owner@b.test', business: 'Beta Foods', verification_token: otherTok }))).s === 201, 'Tenant B verifies email and signs up');
+  ok((await other.post('/api/signup', signup({ email: 'owner@b.test', business: 'Beta Foods' }))).s === 201, 'Tenant B signs up directly');
   ok((await other.get('/api/vouchers')).j.length === 0 && (await other.get('/api/vouchers/' + dr.j.id)).s === 404, 'Tenant B cannot see or open Tenant A vouchers');
   ok((await other.post('/api/vouchers', { ...V([line(A('1002'), '5', ''), line(A('4001'), '', '5')]), tenant_id: 1 })).s === 400, 'Tenant B cannot post to Tenant A accounts or choose a tenant');
   ok((await other.get('/api/users')).j.length === 1 && (await other.get('/api/reports/trial-balance')).j.rows.length === 0, 'Tenant B sees only its own users and books');
@@ -228,7 +165,9 @@ function makeFbToken(overrides = {}, kid = 'test-kid') {
   const tn = (await pl_.get('/api/platform/tenants')).j; ok(tn.length === 2 && !('lines' in tn[0]) && (await pl_.get('/api/vouchers')).s === 403 && (await pl_.get('/api/reports/trial-balance')).s === 403, 'Platform Admin sees tenants but not their books');
   ok((await pl_.post('/api/platform/templates', { name: 'Retail', description: 'Updated' })).s === 201 && (await pl_.get('/api/platform/templates')).j.find(t => t.name === 'Retail').version === 2, 'Platform Admin versions the template library');
   ok((await C.owner.get('/api/platform/templates')).s === 403, 'Tenant Owner cannot reach platform administration');
-  ok((await pl_.get('/api/platform/plans')).j.length >= 3 && (await pl_.get('/api/platform/settings')).j.length >= 5, 'Platform Admin manages plans and platform settings');
+  ok((await pl_.get('/api/platform/plans')).j.length === 0 && (await pl_.get('/api/platform/settings')).j.length === 0, 'Platform plans and settings start empty without placeholder rows');
+  ok((await pl_.post('/api/platform/plans', { code: 'standard', name: 'Standard', price_inr: 1500, max_users: 10 })).s === 201 && (await pl_.post('/api/platform/settings', { key: 'region', value: 'ap-south-1' })).s === 200, 'Platform Admin creates plans and platform settings');
+  ok((await pl_.get('/api/platform/plans')).j.length === 1 && (await pl_.get('/api/platform/settings')).j.length === 1, 'Platform Admin reads saved plans and platform settings');
 
   // Extended role-based workflows & India compliance
   ok(accts.some(a => a.code === '1010' && /POS/i.test(a.name)), 'Industry template specialist accounts are seeded on signup');
@@ -267,7 +206,7 @@ function makeFbToken(overrides = {}, kid = 'test-kid') {
 
   // Business Admin vs Owner boundaries
   ok((await C.admin.post('/api/settings', { name: 'Alpha Traders Pvt Ltd' })).s === 200, 'Business Admin can update business settings');
-  ok((await C.admin.post('/api/billing/plan', { plan_code: 'growth' })).s === 403 && (await owner.post('/api/billing/plan', { plan_code: 'growth' })).s === 200, 'Owner controls subscription plan while Business Admin is blocked');
+  ok((await C.admin.post('/api/billing/plan', { plan_code: 'standard' })).s === 403 && (await owner.post('/api/billing/plan', { plan_code: 'standard' })).s === 200, 'Owner controls subscription plan while Business Admin is blocked');
 
   // Bearer token auth fallback (iframe compatibility)
   const tokRes = await (await fetch(BASE + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'owner@a.test', password: 'owner-pass-1' }) })).json();
@@ -373,43 +312,25 @@ function makeFbToken(overrides = {}, kid = 'test-kid') {
   ok((await C.ca.get('/api/me')).s === 401, 'Password reset revokes existing sessions');
   ok((await client().post('/api/login', { email: 'ca@a.test', password: 'ca-new-pass-2' })).s === 200, 'New password works for login after reset');
 
-  // Firebase Authentication integration tests
-  const fbCfgRes = await anon.get('/firebase-applet-config.json');
-  ok(fbCfgRes.s === 200 && fbCfgRes.j.projectId === fbTestCfg.projectId && Boolean(fbCfgRes.j.authDomain), 'Public Firebase config endpoint serves provisioned project config');
-  const appHtmlRes = await anon.get('/app');
-  ok(appHtmlRes.j.includes('Continue with Google') && /gstatic\.com/.test(appHtmlRes.h.get('content-security-policy') || ''), '/app renders Google Sign-In and CSP allows Firebase Auth SDK');
-  ok((await anon.post('/api/auth/firebase', { idToken: 'not.a.jwt' })).s === 401, 'Malformed Firebase token is rejected');
-  ok((await anon.post('/api/auth/firebase', { idToken: makeFbToken({ aud: 'other-project' }) })).s === 401, 'Firebase token with wrong audience is rejected');
-  ok((await anon.post('/api/auth/firebase', { idToken: makeFbToken({ iss: 'https://securetoken.google.com/other' }) })).s === 401, 'Firebase token with wrong issuer is rejected');
-  ok((await anon.post('/api/auth/firebase', { idToken: makeFbToken({ exp: Math.floor(Date.now() / 1000) - 60 }) })).s === 401, 'Expired Firebase token is rejected');
-  ok((await anon.post('/api/auth/firebase', { idToken: makeFbToken({ email_verified: false }) })).s === 403, 'Unverified Firebase email is rejected');
-  const tamperedParts = makeFbToken().split('.');
-  tamperedParts[1] = b64u({ iss: `https://securetoken.google.com/${fbTestCfg.projectId}`, aud: fbTestCfg.projectId, sub: 'evil', email: 'platform@able.test', email_verified: true, exp: Math.floor(Date.now() / 1000) + 3600, iat: Math.floor(Date.now() / 1000) });
-  ok((await anon.post('/api/auth/firebase', { idToken: tamperedParts.join('.') })).s === 401, 'Tampered Firebase token signature is rejected');
-
-  const newFbTok = makeFbToken({ sub: 'fb-new-owner-1', email: 'fbowner@a.test', name: 'Priya Nair' });
-  const fbCheckNew = await anon.post('/api/auth/firebase', { idToken: newFbTok });
-  ok(fbCheckNew.s === 200 && fbCheckNew.j.needs_onboarding === true && fbCheckNew.j.email === 'fbowner@a.test', 'New Google user is prompted for workspace onboarding');
-  const fbClient = client();
-  const fbSignup = await fbClient.post('/api/signup/firebase', { idToken: newFbTok, business: 'Gamma Engineering', template: 'Manufacturing', basis: 'Accrual', consent: true });
-  ok(fbSignup.s === 201 && Boolean(fbSignup.j.token), 'Firebase onboarding creates tenant and owner account');
-  const fbMe = (await fbClient.get('/api/me')).j;
-  ok(fbMe.role === 'owner' && fbMe.email_verified === true && fbMe.firebase_linked === true && fbMe.tenant.name === 'Gamma Engineering', 'Firebase owner lands in isolated workspace with firebase_linked=true');
-  ok((await anon.post('/api/signup/firebase', { idToken: newFbTok, business: 'Dup', template: 'Retail', basis: 'Accrual', consent: true })).s === 409, 'Duplicate Firebase signup is rejected');
-  const fbRelogin = client();
-  ok((await fbRelogin.post('/api/auth/firebase', { idToken: newFbTok })).s === 200 && (await fbRelogin.get('/api/me')).j.email === 'fbowner@a.test', 'Existing Firebase user signs in seamlessly');
-
-  // Linking existing email account & blocking conflicting UID
-  const linkTok = makeFbToken({ sub: 'fb-link-ca-1', email: 'ca@a.test', name: 'CA User' });
-  const fbCa = client();
-  ok((await fbCa.post('/api/auth/firebase', { idToken: linkTok })).s === 200 && (await fbCa.get('/api/me')).j.role === 'ca', 'Verified Google email links to existing account preserving role');
-  const conflictTok = makeFbToken({ sub: 'fb-different-uid', email: 'ca@a.test', name: 'Imposter' });
-  ok((await anon.post('/api/auth/firebase', { idToken: conflictTok })).s === 409, 'Different Firebase UID cannot hijack an already-linked email');
-
-  // Firebase sign-in still enforces MFA when enabled on account
-  const mfaFbTok = makeFbToken({ sub: 'fb-mfa-invitee', email: 'invitee@a.test', name: 'Invited User' });
-  const mfaFbRes = await anon.post('/api/auth/firebase', { idToken: mfaFbTok });
-  ok(mfaFbRes.s === 200 && mfaFbRes.j.mfa_required === true, 'Firebase sign-in enforces MFA when enabled on account');
+  // Permanent delete endpoints (mutable records only; immutable ledger & RBAC enforced)
+  const delCust = await bk.post('/api/parties', { kind: 'customer', name: 'Temp Party' });
+  ok(delCust.s === 201 && (await C.viewer('DELETE', '/api/parties/' + delCust.j.id)).s === 403 && (await other('DELETE', '/api/parties/' + delCust.j.id)).s === 404, 'Delete enforces RBAC and tenant isolation');
+  ok((await bk('DELETE', '/api/parties/' + delCust.j.id)).s === 200, 'Bookkeeper permanently removes a party');
+  const bankAcc = A('1002');
+  ok((await owner('DELETE', '/api/accounts/' + bankAcc)).s === 400, 'System locked account cannot be permanently removed');
+  const customAcc = await owner.post('/api/accounts', { code: '5999', name: 'Temp Expense', type: 'expense' });
+  const customAccRow = (await owner.get('/api/accounts')).j.find(x => x.code === '5999');
+  ok(customAcc.s === 201 && customAccRow && (await owner('DELETE', '/api/accounts/' + customAccRow.id)).s === 200, 'Owner permanently removes an unused custom account');
+  const delPlan = (await pl_.get('/api/platform/plans')).j[0];
+  ok(delPlan && (await C.owner('DELETE', '/api/platform/plans/' + delPlan.id)).s === 403 && (await pl_('DELETE', '/api/platform/plans/' + delPlan.id)).s === 200, 'Platform Admin permanently removes a plan');
+  ok((await pl_('DELETE', '/api/platform/settings/region')).s === 200, 'Platform Admin permanently removes a setting');
+  const delTpl = (await pl_.post('/api/platform/templates', { name: 'Temp Industry', description: 'Disposable' }));
+  const delTplRow = (await pl_.get('/api/platform/templates')).j.find(x => x.name === 'Temp Industry');
+  ok(delTpl.s === 201 && delTplRow && (await pl_('DELETE', '/api/platform/templates/' + delTplRow.id)).s === 200, 'Platform Admin permanently removes a template');
+  const postedTenant = (await pl_.get('/api/platform/tenants')).j.find(x => x.name === 'Alpha Traders Updated');
+  ok(postedTenant && (await pl_('DELETE', '/api/platform/tenants/' + postedTenant.id)).s === 409, 'Tenant with posted ledger entries cannot be permanently deleted');
+  const emptyTenant = (await pl_.get('/api/platform/tenants')).j.find(x => x.name === 'Beta Foods');
+  ok(emptyTenant && (await pl_('DELETE', '/api/platform/tenants/' + emptyTenant.id)).s === 200, 'Platform Admin permanently removes a tenant without posted entries');
 
   // Login rate limiting (same account lockout at end of suite)
   const rlStatuses = [];

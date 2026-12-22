@@ -1,0 +1,303 @@
+/* Custom Full-Screen Animated Loader & Shimmer Skeleton System
+ * Matches ABLE Heat Engineering palette (--bg #02040a, --card #0a1230, --line #15244f, --accent #2563ff, --accent2 #7aa2ff).
+ * Zero text, zero button spinners, zero top progress bars. Pure compositor animations.
+ */
+
+/* ---------- 1. Custom Full-Screen Loader (100vw × 100vh, no text) ---------- */
+.app-loader {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(48% 54% at 50% 50%, rgba(37, 99, 255, 0.2), rgba(2, 4, 10, 0.96) 72%),
+    rgba(2, 4, 10, 0.98);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s ease;
+  will-change: opacity;
+}
+
+.app-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-stage {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+}
+
+/* Soft breathing radial aura */
+.loader-aura {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 255, 0.42) 0%, rgba(122, 162, 255, 0.14) 38%, transparent 70%);
+  animation: able-aura-pulse 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Outer beveled diamond frame rotating clockwise */
+.loader-frame-outer {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
+  border: 1.5px solid rgba(122, 162, 255, 0.42);
+  background: linear-gradient(135deg, rgba(37, 99, 255, 0.16), transparent 55%, rgba(122, 162, 255, 0.1));
+  box-shadow: 0 0 28px rgba(37, 99, 255, 0.24), inset 0 0 20px rgba(37, 99, 255, 0.14);
+  animation: able-rotate-cw 9s linear infinite;
+  will-change: transform;
+}
+
+/* Middle counter-rotating chamfered thermal frame */
+.loader-frame-mid {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(37, 99, 255, 0.65);
+  background: linear-gradient(225deg, rgba(122, 162, 255, 0.24), rgba(10, 18, 48, 0.35) 60%, rgba(37, 99, 255, 0.22));
+  animation: able-rotate-ccw 6s linear infinite;
+  will-change: transform;
+}
+
+/* Inner morphing thermal-precision aperture */
+.loader-morph {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(145deg, #c3d6ff 0%, #7aa2ff 28%, #2563ff 72%, #071340 100%);
+  box-shadow: 0 0 24px rgba(37, 99, 255, 0.6), 0 0 54px rgba(37, 99, 255, 0.28);
+  animation: able-morph-pulse 3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform, border-radius;
+}
+
+/* Center luminous diamond core */
+.loader-core {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  background: #f4f7ff;
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgba(244, 247, 255, 0.9), 0 0 28px rgba(122, 162, 255, 0.7);
+  animation: able-core-pulse 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes able-rotate-cw {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes able-rotate-ccw {
+  0% { transform: rotate(45deg); }
+  100% { transform: rotate(-315deg); }
+}
+
+@keyframes able-morph-pulse {
+  0%, 100% {
+    border-radius: 32% 68% 66% 34% / 38% 36% 64% 62%;
+    transform: rotate(0deg) scale(0.92);
+  }
+  50% {
+    border-radius: 66% 34% 38% 62% / 62% 64% 36% 38%;
+    transform: rotate(180deg) scale(1.06);
+  }
+}
+
+@keyframes able-core-pulse {
+  0%, 100% { transform: rotate(45deg) scale(0.82); opacity: 0.78; }
+  50% { transform: rotate(45deg) scale(1.12); opacity: 1; }
+}
+
+@keyframes able-aura-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50% { transform: scale(1.14); opacity: 0.92; }
+}
+
+/* ---------- 2. Reusable Skeleton Loading System ---------- */
+.sk-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.sk {
+  position: relative;
+  overflow: hidden;
+  background: rgba(21, 36, 79, 0.52);
+  border-radius: 10px;
+}
+
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(122, 162, 255, 0.14) 45%,
+    rgba(244, 247, 255, 0.08) 55%,
+    transparent 100%
+  );
+  animation: able-shimmer 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes able-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+.sk-line { height: 12px; border-radius: 6px; width: 100%; }
+.sk-line.sm { height: 10px; }
+.sk-line.lg { height: 16px; }
+.sk-title { height: 22px; width: 220px; max-width: 65%; border-radius: 8px; }
+.sk-val { height: 28px; width: 62%; border-radius: 8px; margin-top: 10px; }
+.sk-btn { height: 34px; width: 124px; border-radius: 99px; }
+.sk-avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; }
+
+.sk-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+}
+
+.sk-card {
+  background: rgba(10, 18, 48, 0.72);
+  border: 1px solid rgba(21, 36, 79, 0.9);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.sk-table {
+  border: 1px solid rgba(21, 36, 79, 0.9);
+  border-radius: 14px;
+  background: rgba(10, 18, 48, 0.48);
+  overflow: hidden;
+}
+
+.sk-row {
+  display: grid;
+  gap: 14px;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(21, 36, 79, 0.8);
+  align-items: center;
+}
+
+.sk-row:last-child { border-bottom: 0; }
+.sk-row.head { background: rgba(21, 36, 79, 0.25); padding: 11px 16px; }
+
+.sk-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 150px;
+  padding: 16px 6px 4px;
+}
+
+.sk-bar {
+  flex: 1;
+  border-radius: 8px 8px 4px 4px;
+}
+
+.sk-list {
+  display: grid;
+  gap: 10px;
+}
+
+.sk-list-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(21, 36, 79, 0.9);
+  border-radius: 14px;
+  background: rgba(10, 18, 48, 0.52);
+}
+
+.sk-list-body {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+
+.sk-profile {
+  display: grid;
+  gap: 16px;
+  max-width: 680px;
+}
+
+.sk-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sk-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.sk-notif {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(21, 36, 79, 0.9);
+  border-radius: 12px;
+  background: rgba(10, 18, 48, 0.48);
+}
+
+.sk-coa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(21, 36, 79, 0.75);
+}
+
+.sk-coa-row:last-child { border-bottom: 0; }
+
+/* ---------- Respect prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .loader-aura,
+  .loader-frame-outer,
+  .loader-frame-mid,
+  .loader-morph,
+  .loader-core,
+  .sk::after {
+    animation: none !important;
+  }
+  .loader-frame-mid { transform: rotate(45deg); }
+  .loader-core { transform: rotate(45deg); }
+  .loader-morph { border-radius: 42%; }
+  .app-loader { transition: opacity 0.15s ease, visibility 0.15s ease; }
+}
+
+@media (max-width: 640px) {
+  .loader-stage { width: 108px; height: 108px; }
+  .loader-frame-outer { width: 80px; height: 80px; border-radius: 22px; }
+  .loader-frame-mid { width: 56px; height: 56px; border-radius: 16px; }
+  .loader-morph { width: 32px; height: 32px; }
+  .sk-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
