@@ -1982,7 +1982,7 @@ const srv = http.createServer(async (req, res) => {
     if (e instanceof E) send(res, req, e.s, e.retryAfter ? { error: e.message, retry_after: e.retryAfter } : { error: e.message });
     else { console.error(e); send(res, req, 500, { error: 'Something went wrong.' }); }
   }
-}).listen(PORT, () => console.log('ABLE Heat Engineering running on http://localhost:' + PORT));
+}).listen(PORT, '0.0.0.0', () => console.log('ABLE Heat Engineering running on http://localhost:' + PORT));
 
 const shutdown = () => {
   srv.close(() => process.exit(0));
